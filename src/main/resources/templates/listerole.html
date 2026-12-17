@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Liste des Rôles</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ecf0f1; margin-bottom: 25px; padding-bottom: 10px;">
+        <h1 style="border: none; margin: 0; padding: 0;">🛡️ Liste des Rôles</h1>
+        <a th:href="@{/roles/nouveau}" class="btn btn-success">➕ Nouveau Rôle</a>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nom du Rôle</th>
+                <th style="text-align: center;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="role : ${roles}">
+                <td th:text="${role.idRole}"></td>
+                <td><strong th:text="${role.nom}"></strong></td>
+                <td style="text-align: center;">
+                    <div style="display: flex; justify-content: center; gap: 8px; white-space: nowrap;">
+                        <a th:href="@{/roles/modifier/{id}(id=${role.idRole})}" class="btn" style="background-color: #f39c12; color: white; padding: 6px 12px; font-size: 0.9rem;">✏️ Modifier</a>
+                        <a th:href="@{/roles/supprimer/{id}(id=${role.idRole})}" class="btn btn-danger" style="padding: 6px 12px; font-size: 0.9rem;" onclick="return confirm('Supprimer ce rôle ?');">🗑️ Supprimer</a>
+                    </div>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(roles)}">
+                <td colspan="3" style="text-align: center; color: #7f8c8d; padding: 20px;">Aucun rôle enregistré.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

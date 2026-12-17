@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Stock des Poteaux</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container" style="max-width: 1200px;">
+    
+    <!-- En-tête de la page -->
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ecf0f1; margin-bottom: 25px; padding-bottom: 10px;">
+        <h1 style="border: none; margin: 0; padding: 0;">📦 État du Stock des Poteaux</h1>
+        <a th:href="@{/productions/nouveau}" class="btn btn-success">➕ Nouvelle Production</a>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th style="white-space: nowrap;">N° Série</th>
+                <th style="white-space: nowrap;">Type de Poteau</th>
+                <th style="white-space: nowrap;">Site</th>
+                <th style="white-space: nowrap;">Date d'entrée</th>
+                <th style="white-space: nowrap;">Âge (Jours)</th>
+                <th style="white-space: nowrap;">Statut</th>
+                <th style="text-align: center; white-space: nowrap;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="poteau : ${poteaux}">
+                
+                <!-- 1. Numéro de série -->
+                <td>
+                    <strong th:text="${poteau.numeroSerie}"></strong> 
+                    <span style="color: #7f8c8d;" th:text="'/' + ${poteau.anneeProduction}"></span>
+                </td>
+                
+                <!-- 2. Type de Poteau -->
+                <td th:text="${poteau.codeTypePoteau}"></td>
+                
+                <!-- 3. Site -->
+                <td th:text="${poteau.nomSite}"></td>
+                
+                <!-- 4. Date d'entrée -->
+                <td th:text="${#temporals.format(poteau.dateEntreeStock, 'dd/MM/yyyy')}"></td>
+                
+                <!-- 5. Âge -->
+                <td>
+                    <strong th:text="${poteau.ageJours}"></strong> jours
+                </td>
+                
+                <!-- 6. Statut avec couleurs -->
+                <td>
+                    <span th:if="${poteau.couleurBadge == 'noir'}" style="background: #e2e8f0; color: #111827; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.85rem;">⚫ En Maturation</span>
+                    <span th:if="${poteau.couleurBadge == 'vert'}" style="background: #dcfce7; color: #16a34a; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.85rem;">🟢 Prêt à vendre</span>
+                    <span th:if="${poteau.couleurBadge == 'rouge'}" style="background: #fee2e2; color: #ef4444; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.85rem;">🔴 Endommagé</span>
+                    <span th:if="${poteau.couleurBadge == 'bleu'}" style="background: #e0f2fe; color: #0284c7; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.85rem;">🔵 Vendu</span>
+                </td>
+                
+                <!-- 7. Actions (Logique de séparation casse / recyclage) -->
+                <td style="text-align: center;">
+                    
+                    <!-- CAS 1 : Le poteau est sain -> Bouton "Signaler une casse" -->
+                    <a th:if="${poteau.statutStock == 'PRET_A_VENDRE' || poteau.statutStock == 'EN_MATURATION'}" 
+                       th:href="@{/stocks/signaler-casse/{id}(id=${poteau.idPoteau})}" 
+                       class="btn" 
+                       style="background-color: #95a5a6; color: white; padding: 6px 12px; font-size: 0.9rem;" 
+                       onclick="return confirm('Attention : Ce poteau sera marqué comme endommagé et retiré de la vente. Continuer ?');">
+                       ⚠️ Signaler une casse
+                    </a>
+                    
+                    <!-- CAS 2 : Le poteau est endommagé mais PAS ENCORE RECYCLÉ -> Bouton "Recycler" -->
+                    <a th:if="${poteau.statutStock == 'ENDOMMAGE' && !poteau.estRecycle}" 
+                       th:href="@{/stocks/recycler/{id}(id=${poteau.idPoteau})}" 
+                       class="btn" 
+                       style="background-color: #9333ea; color: white; padding: 6px 12px; font-size: 0.9rem;">
+                       ♻️ Recycler le fer
+                    </a>
+
+                    <!-- CAS 3 : Le poteau est endommagé ET DÉJÀ RECYCLÉ -> Badge désactivé -->
+                    <span th:if="${poteau.statutStock == 'ENDOMMAGE' && poteau.estRecycle}" 
+                          class="btn" 
+                          style="background-color: #f3e8ff; color: #9333ea; padding: 6px 12px; font-size: 0.9rem; cursor: not-allowed; border: 1px solid #d8b4fe;">
+                        ♻️ Déjà Recyclé
+                    </span>
+
+                    <!-- CAS 4 : Le poteau est Vendu -> Texte simple -->
+                    <span th:if="${poteau.statutStock == 'VENDU'}" 
+                          style="color: #7f8c8d; font-size: 0.85rem; font-style: italic;">
+                        Vendu
+                    </span>
+                </td>
+            </tr>
+            
+            <!-- Si le stock est vide -->
+            <tr th:if="${#lists.isEmpty(poteaux)}">
+                <td colspan="7" style="text-align: center; color: #7f8c8d; padding: 20px;">
+                    Aucun poteau en stock pour le moment.
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

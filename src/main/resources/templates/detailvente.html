@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Détails de la Vente</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container" style="max-width: 700px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ecf0f1; margin-bottom: 25px; padding-bottom: 10px;">
+        <h1 style="border: none; margin: 0; padding: 0;">🧾 Détails de la Vente N° <span th:text="${vente.idVente}"></span></h1>
+        <a th:href="@{/ventes}" class="btn btn-secondary">⬅️ Retour</a>
+    </div>
+
+    <div class="card" style="background: #f8f9fa;">
+        <p><strong>Date :</strong> <span th:text="${#temporals.format(vente.dateVente, 'dd/MM/yyyy')}"></span></p>
+        <p><strong>Client :</strong> <span th:text="${vente.nomClient}"></span></p>
+        <p><strong>Montant Total :</strong> <span style="color: #16a34a; font-weight: bold;" th:text="${#numbers.formatDecimal(vente.montantTotal, 1, 0)} + ' FCFA'"></span></p>
+    </div>
+
+    <h3 style="margin-top: 20px; margin-bottom: 10px;">📦 Poteaux vendus :</h3>
+    <ul style="list-style-type: none; padding-left: 0;">
+        <li th:each="poteau : ${vente.detailsPoteaux}" 
+            style="padding: 10px; background: white; border: 1px solid #ecf0f1; margin-bottom: 5px; border-radius: 5px;">
+            ✅ <span th:text="${poteau}"></span>
+        </li>
+    </ul>
+</div>
+</body>
+</html>

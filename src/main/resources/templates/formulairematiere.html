@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Formulaire Matière</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ecf0f1; margin-bottom: 25px; padding-bottom: 10px;">
+        <h1 style="border: none; margin: 0; padding: 0;" th:text="${matiereRequest.idMatiere != null} ? '✏️ Modifier la Matière' : '➕ Nouvelle Matière'"></h1>
+        <a th:href="@{/matieres}" class="btn btn-secondary">👁️ Voir la liste</a>
+    </div>
+
+    <form th:action="@{/matieres/sauvegarder}" th:object="${matiereRequest}" method="post" class="form">
+        
+        <input type="hidden" th:field="*{idMatiere}" th:if="${matiereRequest.idMatiere != null}">
+
+        <div class="form-group">
+            <label>Désignation</label>
+            <input type="text" th:field="*{designation}" class="form-control" required placeholder="">
+        </div>
+
+        <div class="form-group">
+            <label>Unité</label>
+            <input type="text" th:field="*{unite}" class="form-control" required placeholder="">
+        </div>
+
+        <div class="form-group">
+            <label>Stock Initial</label>
+            <input type="number" step="0.01" th:field="*{stockActuel}" class="form-control" placeholder="0.00">
+        </div>
+
+        <div class="actions" style="margin-top: 25px;">
+            <button type="submit" class="btn btn-success" th:text="${matiereRequest.idMatiere != null} ? '💾 Mettre à jour' : '💾 Enregistrer'"></button>
+            <a th:href="@{/matieres}" class="btn btn-danger" th:if="${matiereRequest.idMatiere != null}">Annuler</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

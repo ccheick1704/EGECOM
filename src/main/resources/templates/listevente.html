@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Historique des Ventes</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container" style="max-width: 1200px;"> <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ecf0f1; margin-bottom: 25px; padding-bottom: 10px;">
+        <h1 style="border: none; margin: 0; padding: 0;">💰 Historique des Ventes</h1>
+        <a th:href="@{/ventes/nouveau}" class="btn btn-success">➕ Nouvelle Vente</a>
+    </div>
+
+	<table class="table">
+	    <thead>
+	        <tr>
+	            <th>N° Vente</th>
+	            <th style="white-space: nowrap;">Date</th>
+	            <th style="white-space: nowrap; min-width: 150px;">Client</th>
+	            <!-- Ajout de white-space: nowrap sur Nb Poteaux -->
+	            <th style="white-space: nowrap;">Nb Poteaux</th>
+	            <!-- Ajout de white-space: nowrap sur Montant Total -->
+	            <th style="white-space: nowrap;">Montant Total</th>
+	            <th style="text-align: center; white-space: nowrap;">Actions</th>
+	        </tr>
+	    </thead>
+	    <tbody>
+	        <tr th:each="vente : ${ventes}">
+	            <td th:text="${vente.idVente}"></td>
+	            
+	            <td style="white-space: nowrap;" th:text="${#temporals.format(vente.dateVente, 'dd/MM/yyyy')}"></td>
+	            
+	            <!-- Le nom du client sur une ligne -->
+	            <td style="white-space: nowrap;"><strong th:text="${vente.nomClient}"></strong></td>
+	            
+	            <!-- Nb Poteaux sur une ligne -->
+	            <td style="white-space: nowrap;" th:text="${vente.nombrePoteaux} + ' poteau(x)'"></td>
+	            
+	            <!-- Montant Total sur une ligne -->
+	          <td style="white-space: nowrap; color: #16a34a; font-weight: bold;" th:text="${#numbers.formatDecimal(vente.montantTotal, 1, 0)} + ' FCFA'"></td>
+	            
+	            <td style="text-align: center; white-space: nowrap;">
+	                <div style="display: flex; justify-content: center; gap: 8px; white-space: nowrap;">
+	                    <a th:href="@{/ventes/details/{id}(id=${vente.idVente})}" 
+	                       class="btn" style="background-color: #3498db; color: white; padding: 6px 12px; font-size: 0.9rem;">
+	                       👁️ Détails
+	                    </a>
+	                    <a th:href="@{/ventes/supprimer/{id}(id=${vente.idVente})}" 
+	                       class="btn btn-danger" style="padding: 6px 12px; font-size: 0.9rem;" 
+	                       onclick="return confirm('Attention : Annuler cette vente remettra les poteaux en stock. Confirmer ?');">
+	                       🗑️ Annuler
+	                    </a>
+	                </div>
+	            </td>
+	        </tr>
+	        <tr th:if="${#lists.isEmpty(ventes)}">
+	            <td colspan="6" style="text-align: center; color: #7f8c8d; padding: 20px;">Aucune vente enregistrée.</td>
+	        </tr>
+	    </tbody>
+	</table>
+</div>
+</body>
+</html>

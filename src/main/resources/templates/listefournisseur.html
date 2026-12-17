@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Fournisseurs</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container" style="max-width: 900px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ecf0f1; margin-bottom: 25px; padding-bottom: 10px;">
+        <h1 style="border: none; margin: 0; padding: 0;">🚚 Liste des Fournisseurs</h1>
+        <a th:href="@{/fournisseurs/nouveau}" class="btn btn-success">➕ Nouveau Fournisseur</a>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th style="width: 60px; text-align: center;">ID</th>
+                <!-- Ajout de la colonne Prénom -->
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>Contact</th>
+                <th style="width: 200px; text-align: center;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="f : ${fournisseurs}">
+                <!-- ID centré -->
+                <td style="text-align: center; color: #7f8c8d;" th:text="${f.idFournisseur}"></td>
+                
+                <!-- Colonne Nom -->
+                <td><strong th:text="${f.nom}"></strong></td>
+
+                <!-- Colonne Prénom (avec gestion du vide) -->
+                <td th:text="${f.prenom != null && !f.prenom.isEmpty() ? f.prenom : '-'}"></td>
+                
+                <!-- Contact avec gestion des valeurs nulles -->
+                <td th:text="${f.contact != null && !f.contact.isEmpty() ? f.contact : '-'}"></td>
+                
+                <!-- Boutons d'action alignés avec Flexbox -->
+                <td style="text-align: center;">
+                    <div style="display: flex; justify-content: center; gap: 8px; white-space: nowrap;">
+                        <a th:href="@{/fournisseurs/modifier/{id}(id=${f.idFournisseur})}" 
+                           class="btn" 
+                           style="background-color: #f39c12; color: white; padding: 6px 12px; font-size: 0.9rem;">
+                           ✏️ Modifier
+                        </a>
+                        <a th:href="@{/fournisseurs/supprimer/{id}(id=${f.idFournisseur})}" 
+                           class="btn btn-danger" 
+                           style="padding: 6px 12px; font-size: 0.9rem;" 
+                           onclick="return confirm('Supprimer ce fournisseur ?');">
+                           🗑️ Supprimer
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            <!-- Si la liste est vide -->
+            <!-- ⚠️ N'oubliez pas de passer le colspan à 5 puisqu'il y a 5 colonnes maintenant -->
+            <tr th:if="${#lists.isEmpty(fournisseurs)}">
+                <td colspan="5" style="text-align: center; padding: 30px; color: #7f8c8d;">
+                    Aucun fournisseur enregistré pour le moment.
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

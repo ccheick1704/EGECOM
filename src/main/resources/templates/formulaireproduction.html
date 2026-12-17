@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Formulaire Production</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    
+    <!-- En-tête -->
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ecf0f1; margin-bottom: 25px; padding-bottom: 10px;">
+        <h1 style="border: none; margin: 0; padding: 0;" 
+            th:text="${productionRequest.idProduction != null} ? '✏️ Modifier la Production' : '🏗️ Enregistrer une Production'">
+        </h1>
+        <!-- Lien retour vers l'historique -->
+        <a th:href="@{/productions}" class="btn btn-secondary">👁️ Voir l'historique</a>
+    </div>
+
+    <!-- Message d'erreur -->
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <!-- Formulaire -->
+    <form th:action="@{/productions/sauvegarder}" th:object="${productionRequest}" method="post" class="form">
+        
+        <!-- Champ caché pour l'ID en mode modification -->
+        <input type="hidden" th:field="*{idProduction}" th:if="${productionRequest.idProduction != null}">
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            
+            <!-- 1. Numéro de série -->
+            <div class="form-group">
+                <label>Numéro de série</label>
+                <input type="text" th:field="*{numeroSerie}" class="form-control" required placeholder="">
+            </div>
+
+            <!-- 2. Type de Poteau -->
+            <div class="form-group">
+                <label>Type de Poteau </label>
+                <select th:field="*{idType}" class="form-control" required>
+                    <option value="">-- Choisir un type --</option>
+                    <option th:each="type : ${typesPoteaux}" 
+                            th:value="${type.idType}" 
+                            th:text="${type.codeType}">
+                    </option>
+                </select>
+            </div>
+
+            <!-- 3. Site (Usine) - INTELLIGENT -->
+            <div class="form-group">
+                <label>Site (Usine)</label>
+                
+                <!-- CAS 1 : Chef d'usine (Verrouillé) -->
+                <div th:if="${isLocked}">
+                    <input type="text" class="form-control" 
+                           th:value="${nomSiteActuel}" 
+                           readonly 
+                           style="background-color: #e9ecef; font-weight: bold; color: #2c3e50; cursor: not-allowed;">
+                    <!-- L'ID réel est caché -->
+                    <input type="hidden" th:field="*{idSite}">
+                    <small style="color: #e74c3c; font-size: 0.8rem; display: block; margin-top: 5px;">
+                        🔒 Le site est verrouillé sur votre usine.
+                    </small>
+                </div>
+
+                <!-- CAS 2 : DG (Liste déroulante) -->
+                <div th:if="${!isLocked}">
+                    <select th:field="*{idSite}" class="form-control" required>
+                        <option value="">-- Choisir l'usine --</option>
+                        <option th:each="site : ${sites}" 
+                                th:value="${site.idSite}" 
+                                th:text="${site.nom}">
+                        </option>
+                    </select>
+                    <small style="color: #3498db; font-size: 0.8rem; display: block; margin-top: 5px;">
+                    </small>
+                </div>
+            </div>
+
+            <!-- 4. Date de Production -->
+            <div class="form-group">
+                <label>Date de Production</label>
+                <input type="date" th:field="*{dateProduction}" class="form-control" required>
+            </div>
+
+        </div>
+
+        <!-- Boutons d'action -->
+        <div class="actions" style="margin-top: 25px;">
+            <button type="submit" class="btn btn-success" 
+                    th:text="${productionRequest.idProduction != null} ? '💾 Mettre à jour' : '💾 Lancer la Production'">
+            </button>
+            
+            <!-- Bouton Annuler (uniquement en mode modification) -->
+            <a th:if="${productionRequest.idProduction != null}" 
+               th:href="@{/productions}" 
+               class="btn btn-danger">
+               Annuler
+            </a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

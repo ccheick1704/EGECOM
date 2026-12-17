@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Liste des Clients</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container" style="max-width: 1000px;"> <!-- Un peu plus large pour les nouvelles colonnes -->
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ecf0f1; margin-bottom: 25px; padding-bottom: 10px;">
+        <h1 style="border: none; margin: 0; padding: 0;">🤝 Liste des Clients</h1>
+        <a th:href="@{/clients/nouveau}" class="btn btn-success">➕ Nouveau Client</a>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <!-- Largeur fixe et centrage pour l'ID -->
+                <th style="width: 60px; text-align: center;">ID</th>
+                
+              
+                <th>Nom</th>
+                <th>Prénom</th>
+                
+                <th>Téléphone</th>
+                <th>Adresse</th>
+                
+                <!-- Largeur fixe et centrage pour les actions -->
+                <th style="width: 220px; text-align: center;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="client : ${clients}">
+                <!-- ID centré -->
+                <td style="text-align: center; color: #7f8c8d;" th:text="${client.idClient}"></td>
+                
+                <!-- Colonne Nom -->
+                <td><strong th:text="${client.nom}"></strong></td>
+
+                <!-- Colonne Prénom (avec gestion du vide) -->
+                <td th:text="${client.prenom != null && !client.prenom.isEmpty() ? client.prenom : '-'}"></td>
+                
+                <!-- Téléphone (avec gestion du vide) -->
+                <td th:text="${client.telephone != null && !client.telephone.isEmpty() ? client.telephone : '-'}"></td>
+                
+                <!-- Adresse (avec gestion du vide) -->
+                <td th:text="${client.adresse != null && !client.adresse.isEmpty() ? client.adresse : '-'}"></td>
+                
+                <!-- Boutons d'action alignés -->
+                <td style="text-align: center;">
+                    <div style="display: flex; justify-content: center; gap: 8px; white-space: nowrap;">
+                        <a th:href="@{/clients/modifier/{id}(id=${client.idClient})}" 
+                           class="btn" 
+                           style="background-color: #f39c12; color: white; padding: 6px 12px; font-size: 0.9rem;">
+                           ✏️ Modifier
+                        </a>
+                        <a th:href="@{/clients/supprimer/{id}(id=${client.idClient})}" 
+                           class="btn btn-danger" 
+                           style="padding: 6px 12px; font-size: 0.9rem;" 
+                           onclick="return confirm('Supprimer ce client ?');">
+                           🗑️ Supprimer
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            
+            <!-- Si la liste est vide -->
+            
+            <tr th:if="${#lists.isEmpty(clients)}">
+                <td colspan="6" style="text-align: center; padding: 30px; color: #7f8c8d;">
+                    Aucun client enregistré pour le moment.
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

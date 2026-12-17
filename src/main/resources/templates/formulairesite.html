@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Formulaire Site</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <!-- Le titre change selon qu'on crée ou qu'on modifie -->
+    <h1 th:text="${siteRequest.idSite != null} ? 'Modifier le Site' : 'Nouveau Site'"></h1>
+
+    <form th:action="@{/sites/sauvegarder}" th:object="${siteRequest}" method="post" class="form">
+        
+        <!-- Champ caché pour l'ID (uniquement si on modifie) -->
+        <input type="hidden" th:field="*{idSite}" th:if="${siteRequest.idSite != null}">
+
+        <div class="form-group">
+            <label>Nom du site </label>
+            <input type="text" th:field="*{nom}" class="form-control" placeholder="" required>
+        </div>
+
+        <div class="form-group">
+            <label>Type de site </label>
+            <select th:field="*{type}" class="form-control" required>
+                <option value="">-- Choisir le type --</option>
+                <option th:each="type : ${typesSite}" th:value="${type}" th:text="${type}"></option>
+            </select>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn btn-success">💾 Enregistrer</button>
+            <a th:href="@{/sites}" class="btn btn-secondary">Annuler</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

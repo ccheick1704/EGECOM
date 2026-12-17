@@ -1,0 +1,11 @@
+# Copier ce fichier vers application-prod.properties et remplir les valeurs de production
+spring.datasource.url=jdbc:mysql://localhost:3306/egecom_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+spring.datasource.username=egecom
+spring.datasource.password=${DB_PASSWORD}
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+
+spring.jpa.hibernate.ddl-auto=validate
+
+logging.level.root=WARN
+logging.level.com.egecom=INFO
+logging.file.name=/var/log/egecom/app.log

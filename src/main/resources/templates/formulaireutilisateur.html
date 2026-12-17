@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Formulaire Utilisateur</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ecf0f1; margin-bottom: 25px; padding-bottom: 10px;">
+        <h1 style="border: none; margin: 0; padding: 0;" 
+            th:text="${utilisateurRequest.idUtilisateur != null} ? '✏️ Modifier l\'Utilisateur' : '➕ Nouvel Utilisateur'">
+        </h1>
+        <a th:href="@{/utilisateurs}" class="btn btn-secondary">👁️ Voir la liste</a>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <form th:action="@{/utilisateurs/sauvegarder}" th:object="${utilisateurRequest}" method="post" class="form">
+        
+        <input type="hidden" th:field="*{idUtilisateur}" th:if="${utilisateurRequest.idUtilisateur != null}">
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            
+            <!-- 1. Nom d'utilisateur -->
+            <div class="form-group">
+                <label>Nom d'utilisateur</label>
+                <input type="text" th:field="*{nomUtilisateur}" class="form-control" required placeholder="">
+            </div>
+
+            <!-- 2. Mot de passe -->
+            <div class="form-group">
+                <label>Mot de passe <span th:if="${utilisateurRequest.idUtilisateur == null}"></span></label>
+                <input type="password" th:field="*{motDePasse}" class="form-control" 
+                       th:required="${utilisateurRequest.idUtilisateur == null}" 
+                       placeholder="••••••••">
+                <small th:if="${utilisateurRequest.idUtilisateur != null}" style="color: #7f8c8d; font-size: 0.8rem; display: block; margin-top: 5px;">
+                    
+                </small>
+            </div>
+
+            <!-- 3. Rôle -->
+            <div class="form-group">
+                <label>Rôle de l'utilisateur</label>
+                <select th:field="*{idRole}" class="form-control" required>
+                    <option value="">-- Choisir un rôle --</option>
+                    <option th:each="role : ${roles}" 
+                            th:value="${role.idRole}" 
+                            th:text="${role.nom}">
+                    </option>
+                </select>
+            </div>
+
+            <!-- 4. Site (Usine) - NOUVEAU -->
+            <div class="form-group">
+                <label>Affecter à une Usine (Optionnel)</label>
+                <select th:field="*{idSite}" class="form-control">
+                    <option value="">-- Aucun (Direction / DG / DAF) --</option>
+                    <option th:each="site : ${sites}" 
+                            th:value="${site.idSite}" 
+                            th:text="${site.nom}">
+                    </option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="actions" style="margin-top: 25px;">
+            <button type="submit" class="btn btn-success" 
+                    th:text="${utilisateurRequest.idUtilisateur != null} ? '💾 Mettre à jour' : '💾 Enregistrer'">
+            </button>
+            <a th:href="@{/utilisateurs}" class="btn btn-danger" th:if="${utilisateurRequest.idUtilisateur != null}">Annuler</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

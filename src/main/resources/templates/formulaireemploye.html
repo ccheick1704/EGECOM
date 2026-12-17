@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Formulaire Employé</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    
+    <!-- En-tête avec Titre et Bouton vers la liste -->
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ecf0f1; margin-bottom: 25px; padding-bottom: 10px;">
+        <h1 style="border: none; margin: 0; padding: 0;" 
+            th:text="${employeRequest.idEmploye != null} ? '✏️ Modifier l\'employé' : '➕ Nouvel Employé'">
+        </h1>
+        
+        <!-- LE BOUTON POUR VOIR LA LISTE -->
+        <a th:href="@{/employes}" class="btn btn-secondary">
+            👁️ Voir la liste des employés
+        </a>
+    </div>
+    
+    <form th:action="@{/employes/sauvegarder}" th:object="${employeRequest}" method="post" class="form">
+        
+        <input type="hidden" th:field="*{idEmploye}" th:if="${employeRequest.idEmploye != null}">
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div class="form-group">
+                <label>Nom </label>
+                <input type="text" th:field="*{nom}" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Prénom </label>
+                <input type="text" th:field="*{prenom}" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Téléphone</label>
+                <input type="text" th:field="*{telephone}" class="form-control">
+            </div>
+            <div class="form-group">
+                <label>Date d'embauche </label>
+                <input type="date" th:field="*{dateEmbauche}" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Site </label>
+                <select th:field="*{idSite}" class="form-control" required>
+                    <option value="">-- Choisir un site --</option>
+                    <option th:each="site : ${sites}" th:value="${site.idSite}" th:text="${site.nom}"></option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Poste </label>
+                <select th:field="*{idPoste}" class="form-control" required>
+                    <option value="">-- Choisir un poste --</option>
+                    <option th:each="poste : ${postes}" th:value="${poste.idPoste}" th:text="${poste.libelle}"></option>
+                </select>
+            </div>
+        </div>
+
+        <div class="actions" style="margin-top: 25px;">
+            <button type="submit" class="btn btn-success" 
+                    th:text="${employeRequest.idEmploye != null} ? '💾 Mettre à jour' : '💾 Enregistrer'">
+            </button>
+            <a th:href="@{/employes}" class="btn btn-danger" th:if="${employeRequest.idEmploye != null}">Annuler</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

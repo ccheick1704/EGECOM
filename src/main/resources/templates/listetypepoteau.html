@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Liste des Types de Poteaux</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ecf0f1; margin-bottom: 25px; padding-bottom: 10px;">
+        <h1 style="border: none; margin: 0; padding: 0;">🏗️ Liste des Types de Poteaux</h1>
+        <a th:href="@{/typepoteaux/nouveau}" class="btn btn-success">➕ Nouveau Type</a>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Code (Type)</th>
+                <th>Longueur</th>
+                <th>Charge</th>
+                <th>Série</th>
+                <th style="text-align: center;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="type : ${typesPoteaux}">
+                <td th:text="${type.idType}"></td>
+                <td>
+                    <span style="background: #eef2ff; color: #6366f1; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 1rem;" 
+                          th:text="${type.codeType}">
+                    </span>
+                </td>
+                <td th:text="${type.longueur}"></td>
+                <td th:text="${type.charge}"></td>
+                <td th:text="${type.serie}"></td>
+                <td style="text-align: center;">
+                    <div style="display: flex; justify-content: center; gap: 8px; white-space: nowrap;">
+                        <a th:href="@{/typepoteaux/modifier/{id}(id=${type.idType})}" 
+                           class="btn" style="background-color: #f39c12; color: white; padding: 6px 12px; font-size: 0.9rem;">
+                           ✏️ Modifier
+                        </a>
+                        <a th:href="@{/typepoteaux/supprimer/{id}(id=${type.idType})}" 
+                           class="btn btn-danger" style="padding: 6px 12px; font-size: 0.9rem;" 
+                           onclick="return confirm('Supprimer ce type de poteau ?');">
+                           🗑️ Supprimer
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(typesPoteaux)}">
+                <td colspan="6" style="text-align: center; color: #7f8c8d; padding: 20px;">
+                    Aucun type de poteau enregistré.
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

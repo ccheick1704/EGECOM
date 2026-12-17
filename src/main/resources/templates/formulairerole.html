@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Formulaire Rôle</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ecf0f1; margin-bottom: 25px; padding-bottom: 10px;">
+        <h1 style="border: none; margin: 0; padding: 0;" th:text="${roleRequest.idRole != null} ? '✏️ Modifier le Rôle' : '➕ Nouveau Rôle'"></h1>
+        <a th:href="@{/roles}" class="btn btn-secondary">👁️ Voir la liste</a>
+    </div>
+
+    <form th:action="@{/roles/sauvegarder}" th:object="${roleRequest}" method="post" class="form">
+        <input type="hidden" th:field="*{idRole}" th:if="${roleRequest.idRole != null}">
+
+        <div class="form-group">
+            <label>Nom du Rôle </label>
+            <input type="text" th:field="*{nom}" class="form-control" placeholder="Ex: DG, Operateur, Comptable..." required>
+        </div>
+
+        <div class="actions" style="margin-top: 25px;">
+            <button type="submit" class="btn btn-success" th:text="${roleRequest.idRole != null} ? '💾 Mettre à jour' : '💾 Enregistrer'"></button>
+            <a th:href="@{/roles}" class="btn btn-danger" th:if="${roleRequest.idRole != null}">Annuler</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

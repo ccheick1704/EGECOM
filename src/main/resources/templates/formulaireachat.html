@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nouvel Achat</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container" style="max-width: 900px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ecf0f1; margin-bottom: 25px; padding-bottom: 10px;">
+        <h1 style="border: none; margin: 0; padding: 0;">🛒 Enregistrer un Achat</h1>
+        <a th:href="@{/achats}" class="btn btn-secondary">👁️ Voir l'historique</a>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <form th:action="@{/achats/sauvegarder}" th:object="${achatRequest}" method="post" class="form">
+
+        <!-- ===== SECTION FOURNISSEUR ===== -->
+        <div class="toggle-container">
+            <span>Fournisseur Existant</span>
+            <label class="switch">
+                <input type="checkbox" id="toggleNouveauFournisseur" th:field="*{estNouveauFournisseur}" onchange="toggleFournisseur(this)">
+                <span class="slider"></span>
+            </label>
+            <span>Nouveau Fournisseur</span>
+        </div>
+
+        <!-- Bloc 1 : Fournisseur Existant -->
+        <div id="divFournisseurExistant">
+            <div class="form-group">
+                <label>Choisir un fournisseur</label>
+                <select th:field="*{idFournisseur}" class="form-control">
+                    <option value="">-- Choisir un fournisseur --</option>
+                    <option th:each="f : ${fournisseurs}"
+                            th:value="${f.idFournisseur}"
+                            th:text="${f.nom + ' ' + (f.prenom != null ? f.prenom : '')}">
+                    </option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Bloc 2 : Nouveau Fournisseur (caché par défaut) -->
+        <div id="divFournisseur" style="display: none;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div class="form-group">
+                    <label>Nom</label>
+                    <input type="text" th:field="*{nomNouveauFournisseur}" class="form-control" placeholder="">
+                </div>
+                <div class="form-group">
+                    <label>Prénom</label>
+                    <input type="text" th:field="*{prenomNouveauFournisseur}" class="form-control">
+                </div>
+                <div class="form-group" style="grid-column: span 2;">
+                    <label>Contact</label>
+                    <input type="text" th:field="*{contactNouveauFournisseur}" class="form-control" placeholder="">
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SECTION MATIÈRES PREMIÈRES ===== -->
+        <h3 style="margin-top: 30px; margin-bottom: 15px; color: #2c3e50;">🧱 Détail des matières premières</h3>
+        <p style="font-size: 0.9rem; color: #7f8c8d; margin-bottom: 15px;">
+            Remplissez la quantité et le prix uniquement pour les matières achetées.
+        </p>
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Matière</th>
+                    <th style="width: 150px;">Quantité</th>
+                    <th style="width: 150px;">Prix Unitaire (FCFA)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="detail, stat : ${achatRequest.details}">
+                    <input type="hidden" th:field="*{details[__${stat.index}__].idMatiere}" />
+                    <td>
+                        <strong th:text="${matieres[stat.index].designation}"></strong>
+                        <span style="color: #7f8c8d;" th:text="'(' + ${matieres[stat.index].unite} + ')'"></span>
+                    </td>
+                    <td>
+                        <input type="number" step="0.01" th:field="*{details[__${stat.index}__].quantite}" class="form-control">
+                    </td>
+                    <td>
+                        <input type="number" step="0.01" th:field="*{details[__${stat.index}__].prixUnitaire}" class="form-control">
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="actions" style="margin-top: 25px;">
+            <button type="submit" class="btn btn-success">💾 Enregistrer l'Achat</button>
+            <a th:href="@{/achats}" class="btn btn-danger">Annuler</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    function toggleFournisseur(checkbox) {
+        var isNouveau = checkbox.checked;
+        document.getElementById('divFournisseur').style.display = isNouveau ? 'block' : 'none';
+        document.getElementById('divFournisseurExistant').style.display = isNouveau ? 'none' : 'block';
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        var checkbox = document.getElementById('toggleNouveauFournisseur');
+        if (checkbox) {
+            toggleFournisseur(checkbox);
+        }
+    });
+</script>
+</body>
+</html>

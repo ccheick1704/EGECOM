@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Tableau de Bord - EGECOM-KC</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .dashboard-section { margin-bottom: 40px; }
+        .section-title { font-size: 1.2rem; color: #7f8c8d; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 20px; }
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .menu-card { background: white; border-radius: 12px; padding: 25px; text-align: center; text-decoration: none; color: #2c3e50; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; transition: all 0.2s ease; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .menu-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px rgba(0,0,0,0.1); border-color: #3498db; }
+        .menu-icon { font-size: 2.5rem; margin-bottom: 15px; }
+        .menu-title { font-weight: 600; font-size: 1.1rem; margin: 0; }
+    </style>
+</head>
+<body style="background-color: #f4f7f6; margin: 0; padding: 20px;">
+    <div class="container" style="max-width: 1200px; margin: 0 auto;">
+        
+        <!-- En-tête -->
+        <div style="display: flex; justify-content: space-between; align-items: center; background: white; padding: 20px 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 30px;">
+            <div>
+                <h1 style="margin: 0; color: #2c3e50; font-size: 1.8rem;">🏭 Tableau de Bord EGECOM-KC</h1>
+                <p style="margin: 5px 0 0 0; color: #7f8c8d; font-size: 1.1rem;">Bienvenue, <strong th:text="${nomUtilisateur}"></strong></p>
+            </div>
+            <a th:href="@{/logout}" class="btn btn-danger" style="padding: 10px 20px;">🚪 Déconnexion</a>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- SECTION 1 : PRODUCTION & STOCK             -->
+        <!-- ========================================== -->
+        <div class="dashboard-section">
+            <h2 class="section-title">Production & VENTES</h2>
+            <div class="card-grid">
+                <a th:href="@{/productions}" class="menu-card">
+                    <div class="menu-icon">🏗️</div>
+                    <h3 class="menu-title">Production</h3>
+                </a>
+                <a th:href="@{/stocks}" class="menu-card">
+                    <div class="menu-icon">📦</div>
+                    <h3 class="menu-title">Stock Poteaux</h3>
+                </a>
+				<a th:href="@{/typepoteaux}" class="menu-card">
+				    <div class="menu-icon">📏</div>
+				    <h3 class="menu-title">Types de Poteaux</h3>
+				</a>
+				<a th:href="@{/ventes}" class="menu-card">
+				    <div class="menu-icon">💰</div>
+				    <h3 class="menu-title">Ventes</h3>
+				</a>
+                
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- SECTION 2 : COMMERCIAL & ACHATS            -->
+        <!-- ========================================== -->
+        <div class="dashboard-section">
+            <h2 class="section-title">Commercial & Approvisionnement</h2>
+            <div class="card-grid">
+               
+                <a th:href="@{/clients}" class="menu-card">
+                    <div class="menu-icon">🤝</div>
+                    <h3 class="menu-title">Clients</h3>
+                </a>
+               
+                <a th:href="@{/fournisseurs}" class="menu-card">
+                    <div class="menu-icon">🚚</div>
+                    <h3 class="menu-title">Fournisseurs</h3>
+                </a>
+				<a th:href="@{/matieres}" class="menu-card">
+				    <div class="menu-icon">🧱</div>
+				    <h3 class="menu-title">Stocks Matières Premières</h3>
+				</a>
+				<a th:href="@{/achats}" class="menu-card">
+				    <div class="menu-icon">🛒</div>
+				    <h3 class="menu-title">Achats des Matières</h3>
+				</a>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- SECTION 3 : ADMINISTRATION & RH            -->
+        <!-- ========================================== -->
+        <div class="dashboard-section">
+            <h2 class="section-title">Administration & Ressources Humaines</h2>
+            <div class="card-grid">
+                <a th:href="@{/employes}" class="menu-card">
+                    <div class="menu-icon">👥</div>
+                    <h3 class="menu-title">Employés</h3>
+                </a>
+                <a th:href="@{/utilisateurs}" class="menu-card">
+                    <div class="menu-icon">🛡️</div>
+                    <h3 class="menu-title">Utilisateurs</h3>
+                </a>
+                <a th:href="@{/roles}" class="menu-card">
+                    <div class="menu-icon">🎭</div>
+                    <h3 class="menu-title">Rôles</h3>
+                </a>
+                <a th:href="@{/sites}" class="menu-card">
+                    <div class="menu-icon">🏢</div>
+                    <h3 class="menu-title">Sites (Usines)</h3>
+                </a>
+                <a th:href="@{/postes}" class="menu-card">
+                    <div class="menu-icon">💼</div>
+                    <h3 class="menu-title">Postes</h3>
+                </a>
+               
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>

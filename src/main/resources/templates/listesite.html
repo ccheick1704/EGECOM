@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Liste des Sites</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <h1>Liste des Sites (Usines & Bureau)</h1>
+
+    <div class="mb-20">
+        <a th:href="@{/sites/nouveau}" class="btn btn-success">➕ Nouveau Site</a>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nom du Site</th>
+                <th>Type</th>
+                <th>Actions</th> <!-- Nouvelle colonne -->
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="site : ${sites}">
+                <td th:text="${site.idSite}"></td>
+                <td><strong th:text="${site.nom}"></strong></td>
+                <td>
+                    <span th:if="${site.type.name() == 'USINE1'}" style="color: #e67e22; font-weight: bold;">🏭 USINE 1</span>
+                    <span th:if="${site.type.name() == 'USINE2'}" style="color: #e67e22; font-weight: bold;">🏭 USINE 2</span>
+                    <span th:if="${site.type.name() == 'BUREAU'}" style="color: #3498db; font-weight: bold;">🏢 BUREAU</span>
+                </td>
+                <td>
+                    <!-- Bouton Modifier -->
+                    <a th:href="@{/sites/modifier/{id}(id=${site.idSite})}" class="btn" style="background-color: #f39c12; padding: 6px 12px; font-size: 0.9rem;">✏️ Modifier</a>
+                    <!-- Bouton Supprimer -->
+                    <a th:href="@{/sites/supprimer/{id}(id=${site.idSite})}" class="btn btn-danger" style="padding: 6px 12px; font-size: 0.9rem;" onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce site ?');">🗑️ Supprimer</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(sites)}">
+                <td colspan="4" style="text-align: center;">Aucun site enregistré.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
