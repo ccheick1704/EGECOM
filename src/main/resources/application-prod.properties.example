@@ -4,8 +4,10 @@ spring.datasource.username=egecom
 spring.datasource.password=${DB_PASSWORD}
 spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
 
+# Hibernate : verifie le schema sans le modifier
 spring.jpa.hibernate.ddl-auto=validate
 
+# Logs de production
 logging.level.root=WARN
 logging.level.com.egecom=INFO
 logging.file.name=/var/log/egecom/app.log
