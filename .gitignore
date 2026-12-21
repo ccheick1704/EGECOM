@@ -61,4 +61,4 @@ desktop.ini
 *.swp
 *.swo
 *~
-.attach_pid*
+.attach_pid*"egecom_dump.sql" 
