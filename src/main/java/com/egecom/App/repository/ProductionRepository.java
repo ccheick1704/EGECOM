@@ -11,4 +11,10 @@ public interface ProductionRepository extends JpaRepository<Production, Integer>
     
     
     List<Production> findBySiteIdSiteOrderByDateFabricationDesc(Integer idSite);
+ // Recherche par type de poteau (toutes usines)
+    List<Production> findByTypePoteauCodeTypeContainingIgnoreCaseOrderByDateFabricationDesc(String codeType);
+
+    // Recherche par type de poteau, limitée à une usine
+    List<Production> findByTypePoteauCodeTypeContainingIgnoreCaseAndSiteIdSiteOrderByDateFabricationDesc(String codeType, Integer idSite);
+    
 }

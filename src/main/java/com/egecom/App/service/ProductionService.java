@@ -84,6 +84,25 @@ public class ProductionService {
     /**
      * 3. LISTER LES PRODUCTIONS D'UN SITE SPÉCIFIQUE (Vue Chef d'Usine)
      */
+    
+    @Transactional(readOnly = true)
+    public List<ProductionDto> searchProductions(String codeType, Integer siteId) {
+        List<Production> list;
+        if (siteId != null) {
+            list = productionRepository
+                    .findByTypePoteauCodeTypeContainingIgnoreCaseAndSiteIdSiteOrderByDateFabricationDesc(codeType, siteId);
+        } else {
+            list = productionRepository
+                    .findByTypePoteauCodeTypeContainingIgnoreCaseOrderByDateFabricationDesc(codeType);
+        }
+        return list.stream()
+                .map(prod -> {
+                    Poteau poteau = poteauRepository.findByProductionIdProduction(prod.getIdProduction()).orElse(null);
+                    return convertirEnDto(prod, poteau);
+                })
+                .collect(Collectors.toList());
+    }
+    
     @Transactional(readOnly = true)
     public List<ProductionDto> getProductionsBySite(Integer idSite) {
         return productionRepository.findBySiteIdSiteOrderByDateFabricationDesc(idSite)

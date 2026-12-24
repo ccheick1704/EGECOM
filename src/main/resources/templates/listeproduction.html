@@ -7,32 +7,49 @@
 </head>
 <body>
 <div class="container" style="max-width: 1100px;">
-	
-	<!-- En-tête -->
-	<div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ecf0f1; margin-bottom: 25px; padding-bottom: 10px;">
-	    <h1 style="border: none; margin: 0; padding: 0;">🏗️ Historique des Productions</h1>
-	    <div style="display: flex; gap: 10px;">
-	        <a th:href="@{/dashboard}" class="btn btn-secondary">⬅️Retour</a>
-	        <a th:href="@{/productions/nouveau}" class="btn btn-success">➕ Nouvelle Production</a>
-	    </div>
-	</div>
-    <!-- ⚠️ NOUVEAU : Filtre par Usine -->
+
+    <!-- En-tête -->
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ecf0f1; margin-bottom: 25px; padding-bottom: 10px;">
+        <h1 style="border: none; margin: 0; padding: 0;">🏗️ Historique des Productions</h1>
+        <div style="display: flex; gap: 10px;">
+            <a th:href="@{/dashboard}" class="btn btn-secondary">⬅️ Retour</a>
+            <a th:href="@{/productions/nouveau}" class="btn btn-success">➕ Nouvelle Production</a>
+        </div>
+    </div>
+
+    <!-- Filtre par Usine -->
     <div class="card" style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; display: flex; align-items: center; gap: 15px;">
         <label style="font-weight: bold; color: #2c3e50; margin: 0;">🏢 Filtrer par Usine :</label>
-        <!-- Le onchange recharge la page avec le paramètre siteId sélectionné -->
-        <select class="form-control" style="max-width: 300px;" onchange="window.location.href='/productions?siteId=' + this.value">
+        <select class="form-control" style="max-width: 300px;"
+                onchange="window.location.href='/productions?siteId=' + this.value">
             <option value="">Toutes les usines (Vue DG)</option>
-            <!-- On boucle sur les sites et on sélectionne celui qui est actif -->
-            <option th:each="s : ${sites}" 
-                    th:value="${s.idSite}" 
+            <option th:each="s : ${sites}"
+                    th:value="${s.idSite}"
                     th:text="${s.nom}"
                     th:selected="${s.idSite == siteIdActuel}">
             </option>
         </select>
     </div>
 
+    <!-- Barre de recherche instantanée -->
+    <div style="margin-bottom:20px;">
+        <label style="display:block; margin-bottom:5px; font-weight:600; font-size:0.9rem;">
+            Rechercher par type de poteau
+        </label>
+        <input type="text" id="searchType" class="form-control"
+               placeholder="">
+    </div>
+
+    <!-- Carte compteur (masquée si recherche vide) -->
+    <div id="searchSummary" class="card"
+         style="padding:15px 20px; margin-bottom:20px; background:#eef2ff; border-left:4px solid #6366f1; display:none;">
+        <strong style="color:#2c3e50;">Type « <span id="searchTypeDisplay"></span> » :</strong>
+        <span id="searchCount" style="font-size:1.4rem; font-weight:bold; color:#6366f1; margin-left:8px;">0</span>
+        <span></span>POTEAUX</span>
+    </div>
+
     <!-- Tableau -->
-    <table class="table">
+    <table class="table" id="productionsTable">
         <thead>
             <tr>
                 <th>Date de Fab.</th>
@@ -44,30 +61,31 @@
             </tr>
         </thead>
         <tbody>
-            <tr th:each="prod : ${productions}">
+            <tr th:each="prod : ${productions}"
+                th:attr="data-type=${prod.codeTypePoteau}">
                 <td th:text="${#temporals.format(prod.dateFabrication, 'dd/MM/yyyy')}"></td>
-                
+
                 <td><strong th:text="${prod.numeroSerie}"></strong></td>
-                
+
                 <td th:text="${prod.codeTypePoteau}"></td>
-                
+
                 <td th:text="${prod.nomSite}"></td>
-                
+
                 <!-- Statut avec couleurs -->
                 <td>
-                    <span th:if="${prod.statutPoteau == 'EN_MATURATION'}" 
+                    <span th:if="${prod.statutPoteau == 'EN_MATURATION'}"
                           style="background: #e2e8f0; color: #111827; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.85rem;">
                         ⚫ En Maturation
                     </span>
-                    <span th:if="${prod.statutPoteau == 'PRET_A_VENDRE'}" 
+                    <span th:if="${prod.statutPoteau == 'PRET_A_VENDRE'}"
                           style="background: #dcfce7; color: #16a34a; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.85rem;">
                         🟢 Prêt à vendre
                     </span>
-                    <span th:if="${prod.statutPoteau == 'ENDOMMAGE'}" 
+                    <span th:if="${prod.statutPoteau == 'ENDOMMAGE'}"
                           style="background: #fee2e2; color: #ef4444; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.85rem;">
                         🔴 Endommagé
                     </span>
-                    <span th:if="${prod.statutPoteau == 'VENDU'}" 
+                    <span th:if="${prod.statutPoteau == 'VENDU'}"
                           style="background: #e0f2fe; color: #0284c7; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.85rem;">
                         🔵 Vendu
                     </span>
@@ -76,19 +94,19 @@
                 <!-- Actions -->
                 <td style="text-align: center;">
                     <div style="display: flex; justify-content: center; gap: 8px; white-space: nowrap;">
-                        <a th:href="@{/productions/modifier/{id}(id=${prod.idProduction})}" 
+                        <a th:href="@{/productions/modifier/{id}(id=${prod.idProduction})}"
                            class="btn" style="background-color: #f39c12; color: white; padding: 6px 12px; font-size: 0.9rem;">
                            ✏️ Modifier
                         </a>
-                        <a th:href="@{/productions/supprimer/{id}(id=${prod.idProduction})}" 
-                           class="btn btn-danger" style="padding: 6px 12px; font-size: 0.9rem;" 
+                        <a th:href="@{/productions/supprimer/{id}(id=${prod.idProduction})}"
+                           class="btn btn-danger" style="padding: 6px 12px; font-size: 0.9rem;"
                            onclick="return confirm('Attention : Supprimer cette production supprimera aussi le poteau du stock. Confirmer ?');">
                            🗑️ Supprimer
                         </a>
                     </div>
                 </td>
             </tr>
-            
+
             <tr th:if="${#lists.isEmpty(productions)}">
                 <td colspan="6" style="text-align: center; color: #7f8c8d; padding: 20px;">
                     Aucune production enregistrée pour cette usine.
@@ -96,6 +114,49 @@
             </tr>
         </tbody>
     </table>
+
+    <!-- Message si recherche sans résultat -->
+    <div id="emptyRow" style="text-align:center; color:#7f8c8d; padding:20px; display:none;">
+        Aucune production ne correspond à votre recherche.
+    </div>
+
+    <script>
+    (function () {
+        const input   = document.getElementById('searchType');
+        const rows    = Array.from(document.querySelectorAll('#productionsTable tbody tr[data-type]'));
+        const summary = document.getElementById('searchSummary');
+        const countEl = document.getElementById('searchCount');
+        const typeEl  = document.getElementById('searchTypeDisplay');
+        const empty   = document.getElementById('emptyRow');
+
+        function applyFilter() {
+            const q = input.value.trim().toLowerCase();
+            let visible = 0;
+
+            rows.forEach(row => {
+                const type = (row.dataset.type || '').toLowerCase();
+                const match = !q || type.includes(q);
+                row.style.display = match ? '' : 'none';
+                if (match) visible++;
+            });
+
+            if (q) {
+                summary.style.display = 'block';
+                typeEl.textContent = input.value.trim();
+                countEl.textContent = visible;
+            } else {
+                summary.style.display = 'none';
+            }
+
+            // On n'affiche "aucun résultat" que si l'utilisateur a saisi quelque chose
+            empty.style.display = (q && visible === 0) ? 'block' : 'none';
+        }
+
+        input.addEventListener('input', applyFilter);
+        applyFilter();
+    })();
+    </script>
+
 </div>
 </body>
 </html>

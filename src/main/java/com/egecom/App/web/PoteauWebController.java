@@ -11,6 +11,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @Controller
 @RequestMapping("/stocks")
 @RequiredArgsConstructor
@@ -19,20 +21,22 @@ public class PoteauWebController {
     private final PoteauService poteauService;
     private final TypePoteauService typePoteauService;
 
-    // 1. AFFICHER LA LISTE DU STOCK (Filtrée par Usine si Chef d'Usine)
+    // 1. AFFICHER LA LISTE DU STOCK (filtrée par usine pour le chef d'usine)
     @GetMapping
     public String listeStock(@AuthenticationPrincipal CustomUserDetails user, Model model) {
-        
-        if (user != null && user.getIdSite() != null) {
-            // C'est un Chef d'Usine : on affiche uniquement son stock
-            model.addAttribute("poteaux", poteauService.getPoteauxBySite(user.getIdSite()));
-            model.addAttribute("nomSiteActuel", user.getNomSite());
-        } else {
-            // C'est le DG : on affiche tout le stock
-            model.addAttribute("poteaux", poteauService.getAllPoteaux());
-            model.addAttribute("nomSiteActuel", "Toutes les usines (Vue DG)");
-        }
-        
+
+        Integer siteId = (user != null) ? user.getIdSite() : null;
+
+        List<PoteauDto> poteaux = (siteId != null)
+                ? poteauService.getPoteauxBySite(siteId)
+                : poteauService.getAllPoteaux();
+
+        model.addAttribute("poteaux", poteaux);
+        model.addAttribute("nomSiteActuel",
+                (user != null && user.getIdSite() != null)
+                        ? user.getNomSite()
+                        : "Toutes les usines (Vue DG)");
+
         return "listestock";
     }
 
@@ -51,14 +55,14 @@ public class PoteauWebController {
     @GetMapping("/recycler/{id}")
     public String formulaireRecyclage(@PathVariable Integer id, Model model) {
         PoteauDto ancienPoteau = poteauService.getPoteauById(id);
-        
+
         RecyclageRequest request = new RecyclageRequest();
         request.setIdPoteauEndommage(id);
-        
+
         model.addAttribute("recyclageRequest", request);
         model.addAttribute("ancienPoteau", ancienPoteau);
         model.addAttribute("typesPoteaux", typePoteauService.getAllTypesPoteaux());
-        
+
         return "formulaireendommagement";
     }
 
@@ -67,7 +71,7 @@ public class PoteauWebController {
     public String traiterRecyclage(@ModelAttribute("recyclageRequest") RecyclageRequest request, Model model) {
         try {
             poteauService.recyclerPoteau(request);
-            return "redirect:/stocks"; 
+            return "redirect:/stocks";
         } catch (RuntimeException e) {
             model.addAttribute("errorMessage", e.getMessage());
             model.addAttribute("ancienPoteau", poteauService.getPoteauById(request.getIdPoteauEndommage()));

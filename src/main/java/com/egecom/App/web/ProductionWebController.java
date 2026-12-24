@@ -12,6 +12,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @Controller
 @RequestMapping("/productions")
 @RequiredArgsConstructor
@@ -21,23 +23,25 @@ public class ProductionWebController {
     private final TypePoteauService typePoteauService;
     private final SiteService siteService;
 
-    // 1. AFFICHER L'HISTORIQUE (Avec filtre par site)
+    // 1. AFFICHER L'HISTORIQUE (filtre par site + recherche par type)
     @GetMapping
-    public String listeProductions(@RequestParam(value = "siteId", required = false) Integer siteId, 
-                                   @AuthenticationPrincipal CustomUserDetails user, 
-                                   Model model) {
-        
-        // Si l'utilisateur est un Chef d'Usine, on le force sur son site
+    public String listeProductions(
+            @RequestParam(value = "siteId", required = false) Integer siteId,
+            @AuthenticationPrincipal CustomUserDetails user,
+            Model model) {
+
         if (user != null && user.getIdSite() != null) {
             siteId = user.getIdSite();
         }
 
+        List<ProductionDto> productions;
         if (siteId != null) {
-            model.addAttribute("productions", productionService.getProductionsBySite(siteId));
+            productions = productionService.getProductionsBySite(siteId);
         } else {
-            model.addAttribute("productions", productionService.getAllProductions());
+            productions = productionService.getAllProductions();
         }
-        
+
+        model.addAttribute("productions", productions);
         model.addAttribute("sites", siteService.getAllSites());
         model.addAttribute("siteIdActuel", siteId);
         return "listeproduction";
@@ -47,22 +51,20 @@ public class ProductionWebController {
     @GetMapping("/nouveau")
     public String formulaireCreation(@AuthenticationPrincipal CustomUserDetails user, Model model) {
         ProductionRequest request = new ProductionRequest();
-        
-        // ⚠️ SÉCURITÉ : On force le site de l'utilisateur connecté
+
         if (user != null && user.getIdSite() != null) {
             request.setIdSite(user.getIdSite());
             model.addAttribute("nomSiteActuel", user.getNomSite());
-            model.addAttribute("isLocked", true); // Variable pour dire au HTML de griser le champ
+            model.addAttribute("isLocked", true);
         } else {
-            // Si c'est le DG (pas de site), on le laisse choisir
             model.addAttribute("nomSiteActuel", "Sélectionnez une usine (DG)");
-            model.addAttribute("isLocked", false); 
+            model.addAttribute("isLocked", false);
         }
-        
+
         model.addAttribute("productionRequest", request);
         model.addAttribute("typesPoteaux", typePoteauService.getAllTypesPoteaux());
-        model.addAttribute("sites", siteService.getAllSites()); 
-        
+        model.addAttribute("sites", siteService.getAllSites());
+
         return "formulaireproduction";
     }
 
@@ -70,27 +72,26 @@ public class ProductionWebController {
     @GetMapping("/modifier/{id}")
     public String formulaireModification(@PathVariable Integer id, Model model) {
         ProductionDto prod = productionService.getProductionById(id);
-        
+
         ProductionRequest request = new ProductionRequest();
         request.setIdProduction(prod.getIdProduction());
         request.setNumeroSerie(prod.getNumeroSerie());
         request.setDateProduction(prod.getDateFabrication().toLocalDate());
         request.setIdType(prod.getIdType());
-        request.setIdSite(prod.getIdSite()); 
+        request.setIdSite(prod.getIdSite());
 
-        // On cherche le nom du site pour l'affichage
         String nomSite = siteService.getAllSites().stream()
                 .filter(s -> s.getIdSite().equals(prod.getIdSite()))
                 .map(s -> s.getNom())
                 .findFirst().orElse("Site Inconnu");
-        
+
         model.addAttribute("nomSiteActuel", nomSite);
-        model.addAttribute("isLocked", true); // En modification, on verrouille aussi
+        model.addAttribute("isLocked", true);
 
         model.addAttribute("productionRequest", request);
         model.addAttribute("typesPoteaux", typePoteauService.getAllTypesPoteaux());
         model.addAttribute("sites", siteService.getAllSites());
-        
+
         return "formulaireproduction";
     }
 
@@ -104,17 +105,15 @@ public class ProductionWebController {
                 productionService.creerProduction(request);
             }
             return "redirect:/productions";
-            
+
         } catch (RuntimeException e) {
             model.addAttribute("errorMessage", e.getMessage());
             model.addAttribute("typesPoteaux", typePoteauService.getAllTypesPoteaux());
             model.addAttribute("sites", siteService.getAllSites());
-            
-            // En cas d'erreur, on réaffiche le formulaire en gardant le site verrouillé
             model.addAttribute("nomSiteActuel", "Site en cours");
             model.addAttribute("isLocked", true);
-            
-            return "formulaireproduction"; 
+
+            return "formulaireproduction";
         }
     }
 

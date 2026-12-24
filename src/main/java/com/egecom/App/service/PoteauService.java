@@ -66,6 +66,19 @@ public class PoteauService {
         poteauRepository.save(poteau);
         poteauRepository.flush();
     }
+    
+    @Transactional(readOnly = true)
+    public List<PoteauDto> searchPoteaux(String codeType, Integer siteId) {
+        List<Poteau> list;
+        if (siteId != null) {
+            list = poteauRepository
+                    .findByProductionTypePoteauCodeTypeContainingIgnoreCaseAndSiteIdSite(codeType, siteId);
+        } else {
+            list = poteauRepository
+                    .findByProductionTypePoteauCodeTypeContainingIgnoreCase(codeType);
+        }
+        return list.stream().map(this::convertirEnDto).collect(Collectors.toList());
+    }
 
     @Transactional
     public void recyclerPoteau(RecyclageRequest request) {

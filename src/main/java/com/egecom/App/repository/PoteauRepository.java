@@ -21,4 +21,10 @@ public interface PoteauRepository extends JpaRepository<Poteau, Integer> {
     
     
     List<Poteau> findBySiteIdSite(Integer idSite);
+    
+ // Recherche des poteaux par type (toutes usines)
+    List<Poteau> findByProductionTypePoteauCodeTypeContainingIgnoreCase(String codeType);
+
+    // Recherche des poteaux par type, limitée à une usine
+    List<Poteau> findByProductionTypePoteauCodeTypeContainingIgnoreCaseAndSiteIdSite(String codeType, Integer idSite);
 }
