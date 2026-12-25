@@ -57,7 +57,7 @@
                 <th>N° Série</th>
                 <th>Type Poteau</th>
                 <th>Site (Usine)</th>
-                <th>Statut Stock</th>
+                
                 <th style="text-align: center;">Actions</th>
             </tr>
         </thead>
@@ -72,26 +72,7 @@
 
                 <td th:text="${prod.nomSite}"></td>
 
-                <!-- Statut avec couleurs -->
-                <td>
-                    <span th:if="${prod.statutPoteau == 'EN_MATURATION'}"
-                          style="background: #e2e8f0; color: #111827; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.85rem;">
-                        ⚫ En Maturation
-                    </span>
-                    <span th:if="${prod.statutPoteau == 'PRET_A_VENDRE'}"
-                          style="background: #dcfce7; color: #16a34a; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.85rem;">
-                        🟢 Prêt à vendre
-                    </span>
-                    <span th:if="${prod.statutPoteau == 'ENDOMMAGE'}"
-                          style="background: #fee2e2; color: #ef4444; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.85rem;">
-                        🔴 Endommagé
-                    </span>
-                    <span th:if="${prod.statutPoteau == 'VENDU'}"
-                          style="background: #e0f2fe; color: #0284c7; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.85rem;">
-                        🔵 Vendu
-                    </span>
-                </td>
-
+                
                 <!-- Actions -->
                 <td style="text-align: center;">
                     <div style="display: flex; justify-content: center; gap: 8px; white-space: nowrap;">
