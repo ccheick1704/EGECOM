@@ -29,10 +29,11 @@ public class ProductionService {
         int anneeActuelle = request.getDateProduction().getYear();
         
         // ⚠️ VÉRIFICATION DES DOUBLONS PAR SITE
-        if (poteauRepository.existsByNumeroSerieAndAnneeProductionAndSiteIdSite(
-                request.getNumeroSerie(), anneeActuelle, request.getIdSite())) {
-            throw new RuntimeException("Erreur : Le poteau n°" + request.getNumeroSerie() + 
-                    " pour l'année " + anneeActuelle + " existe déjà dans cette usine.");
+        if (poteauRepository.existsByNumeroSerieAndDateEntreeStockAndSiteIdSite(
+                request.getNumeroSerie(), request.getDateProduction(), request.getIdSite())) {
+            throw new RuntimeException("Erreur : Le poteau n°" + request.getNumeroSerie()
+                    + " du " + request.getDateProduction()
+                    + " existe déjà dans cette usine.");
         }
 
         TypePoteau typePoteau = typePoteauRepository.findById(request.getIdType())
@@ -141,16 +142,18 @@ public class ProductionService {
                 .orElseThrow(() -> new RuntimeException("Site introuvable"));
 
         // Vérification des doublons (si on a changé le numéro, l'année ou le site)
-        if (!production.getNumeroSerie().equals(request.getNumeroSerie()) || 
-            !poteau.getAnneeProduction().equals(nouvelleAnnee) ||
-            !poteau.getSite().getIdSite().equals(request.getIdSite())) {
-            
-            if (poteauRepository.existsByNumeroSerieAndAnneeProductionAndSiteIdSite(
-                    request.getNumeroSerie(), nouvelleAnnee, request.getIdSite())) {
-                throw new RuntimeException("Erreur : Le numéro n°" + request.getNumeroSerie() + 
-                        " existe déjà pour l'année " + nouvelleAnnee + " dans cette usine.");
-            }
-        }
+       
+        if (!production.getNumeroSerie().equals(request.getNumeroSerie()) ||
+        	    !poteau.getDateEntreeStock().equals(request.getDateProduction()) ||
+        	    !poteau.getSite().getIdSite().equals(request.getIdSite())) {
+
+        	    if (poteauRepository.existsByNumeroSerieAndDateEntreeStockAndSiteIdSite(
+        	            request.getNumeroSerie(), request.getDateProduction(), request.getIdSite())) {
+        	        throw new RuntimeException("Erreur : Le poteau n°" + request.getNumeroSerie()
+        	                + " du " + request.getDateProduction()
+        	                + " existe déjà dans cette usine.");
+        	    }
+        	}
 
         TypePoteau typePoteau = typePoteauRepository.findById(request.getIdType())
                 .orElseThrow(() -> new RuntimeException("Type introuvable"));

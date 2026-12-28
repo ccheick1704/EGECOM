@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Transferts</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container" style="max-width: 1100px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #ecf0f1; margin-bottom:25px; padding-bottom:10px;">
+        <h1 style="margin:0;">🚚 Historique des Transferts</h1>
+        <div style="display:flex; gap:10px;">
+            <a th:href="@{/dashboard}" class="btn btn-secondary">⬅️ Retour</a>
+            <a th:href="@{/transferts/nouveau}" class="btn btn-success">➕ Nouveau Transfert</a>
+        </div>
+    </div>
+
+    <table class="table">
+        <thead>
+        <tr>
+            <th style="white-space:nowrap;">Date</th>
+            <th style="white-space:nowrap;">Site source</th>
+            <th style="white-space:nowrap;">Entrepôt destination</th>
+            <th style="text-align:center; white-space:nowrap;">Nb Poteaux</th>
+            <th style="white-space:nowrap;">Auteur</th>
+            <th style="text-align:center; white-space:nowrap;">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="t : ${transferts}">
+            <td style="white-space:nowrap;" th:text="${#temporals.format(t.dateTransfert, 'dd/MM/yyyy HH:mm')}"></td>
+            <td th:text="${t.nomSiteSource}"></td>
+            <td>
+                <span style="background:#eef2ff; color:#6366f1; padding:4px 10px; border-radius:6px; font-weight:600;"
+                      th:text="${t.nomSiteDestination}"></span>
+            </td>
+            <td style="text-align:center;" th:text="${t.nombrePoteaux} + ' poteau(x)'"></td>
+            <td th:text="${t.auteur}"></td>
+            <td style="text-align:center; white-space:nowrap;">
+                <div style="display:flex; justify-content:center; gap:8px;">
+                    <a th:href="@{/transferts/details/{id}(id=${t.idTransfert})}"
+                       class="btn" style="background-color:#3498db; color:white; padding:6px 12px; font-size:0.9rem;">
+                       👁️ Détails
+                    </a>
+                    <a th:href="@{/transferts/supprimer/{id}(id=${t.idTransfert})}"
+                       class="btn btn-danger" style="padding:6px 12px; font-size:0.9rem;"
+                       onclick="return confirm('Annuler ce transfert remettra les poteaux au site source. Confirmer ?');">
+                       🗑️ Annuler
+                    </a>
+                </div>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(transferts)}">
+            <td colspan="6" style="text-align:center; color:#7f8c8d; padding:25px;">Aucun transfert enregistré.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

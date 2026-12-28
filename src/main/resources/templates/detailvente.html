@@ -4,27 +4,184 @@
     <meta charset="UTF-8">
     <title>Détails de la Vente</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .invoice {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 35px 40px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        .invoice-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        .invoice-meta {
+            color: #7f8c8d;
+            margin-top: 4px;
+        }
+        .invoice-client-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+        .invoice-client-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .serial-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 6px;
+        }
+        .serial-tag {
+            background: #eef2ff;
+            color: #6366f1;
+            font-size: 0.75rem;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .invoice-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.25rem;
+            font-weight: 700;
+            border-top: 2px solid #e2e8f0;
+            padding-top: 15px;
+            margin-top: 10px;
+        }
+        .invoice-total-value {
+            color: #16a34a;
+        }
+        .invoice-footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.85rem;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 15px;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; padding: 0; max-width: none !important; }
+            .invoice { border: none; box-shadow: none; padding: 0; }
+        }
+    </style>
 </head>
 <body>
-<div class="container" style="max-width: 700px;">
-    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ecf0f1; margin-bottom: 25px; padding-bottom: 10px;">
-        <h1 style="border: none; margin: 0; padding: 0;">🧾 Détails de la Vente N° <span th:text="${vente.idVente}"></span></h1>
+<div class="container" style="max-width: 900px;">
+
+    <!-- Barre d'actions (masquée à l'impression) -->
+    <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
         <a th:href="@{/ventes}" class="btn btn-secondary">⬅️ Retour</a>
+        <div style="display: flex; gap: 10px;">
+            <button type="button" onclick="window.print()" class="btn" style="background-color:#3498db; color:white;">
+                🖨️ Imprimer
+            </button>
+           
+        </div>
     </div>
 
-    <div class="card" style="background: #f8f9fa;">
-        <p><strong>Date :</strong> <span th:text="${#temporals.format(vente.dateVente, 'dd/MM/yyyy')}"></span></p>
-        <p><strong>Client :</strong> <span th:text="${vente.nomClient}"></span></p>
-        <p><strong>Montant Total :</strong> <span style="color: #16a34a; font-weight: bold;" th:text="${#numbers.formatDecimal(vente.montantTotal, 1, 0)} + ' FCFA'"></span></p>
+    <!-- Facture -->
+    <div class="invoice">
+
+        <!-- En-tête -->
+        <div class="invoice-header">
+            <div>
+                <h1 style="margin: 0; color: #2c3e50;">🏭 EGECOM-KC</h1>
+                <div class="invoice-meta">Fabrication de poteaux électriques</div>
+            </div>
+            <div style="text-align: right;">
+                <div class="invoice-title">
+                    Vente <span th:text="'#' + ${vente.idVente}"></span>
+                </div>
+                <div class="invoice-meta"
+                     th:text="${#temporals.format(vente.dateVente, 'dd/MM/yyyy')}"></div>
+            </div>
+        </div>
+
+        <!-- Client -->
+        <div style="margin-bottom: 25px;">
+            <div class="invoice-client-label">Client</div>
+            <div class="invoice-client-name" th:text="${vente.nomClient}"></div>
+        </div>
+
+        <!-- Lignes de vente -->
+        <table class="table" style="margin-bottom: 25px;">
+            <thead>
+            <tr>
+                <th>Désignation</th>
+                <th style="text-align: center; width: 90px;">Quantité</th>
+                <th style="text-align: right; width: 140px;">Prix unitaire</th>
+                <th style="text-align: right; width: 150px;">Montant</th>
+            </tr>
+            </thead>
+            <tbody>
+
+            <!-- Version structurée (lignesDetail) -->
+            <tr th:if="${vente.lignesDetail != null and !#lists.isEmpty(vente.lignesDetail)}"
+                th:each="ligne : ${vente.lignesDetail}">
+                <td>
+                    <strong th:text="${ligne.codeType}"></strong>
+                    <div class="serial-tags" th:if="${!#lists.isEmpty(ligne.numerosSerie)}">
+                        <span class="serial-tag" th:each="ns : ${ligne.numerosSerie}" th:text="${ns}"></span>
+                    </div>
+                </td>
+                <td style="text-align: center;" th:text="${ligne.quantite}"></td>
+                <td style="text-align: right; white-space: nowrap;"
+                    th:text="${#numbers.formatInteger(ligne.prixUnitaire, 1, 'WHITESPACE')} + ' FCFA'"></td>
+                <td style="text-align: right; font-weight: 600; white-space: nowrap;"
+                    th:text="${#numbers.formatInteger(ligne.montant, 1, 'WHITESPACE')} + ' FCFA'"></td>
+            </tr>
+
+            <!-- Repli si le backend n'a pas encore été modifié -->
+            <tr th:if="${(vente.lignesDetail == null or #lists.isEmpty(vente.lignesDetail))
+                        and vente.detailsPoteaux != null and !#lists.isEmpty(vente.detailsPoteaux)}">
+                <td colspan="4">
+                    <ul style="margin: 0; padding-left: 18px;">
+                        <li th:each="d : ${vente.detailsPoteaux}" th:text="${d}"></li>
+                    </ul>
+                </td>
+            </tr>
+
+            <!-- Aucun détail -->
+            <tr th:if="${(vente.lignesDetail == null or #lists.isEmpty(vente.lignesDetail))
+                        and (vente.detailsPoteaux == null or #lists.isEmpty(vente.detailsPoteaux))}">
+                <td colspan="4" style="text-align: center; color: #94a3b8; padding: 25px;">
+                    Aucun poteau associé à cette vente.
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <!-- Total -->
+        <div class="invoice-total">
+            <span>MONTANT TOTAL</span>
+            <span class="invoice-total-value"
+                  th:text="${#numbers.formatInteger(vente.montantTotal, 1, 'WHITESPACE')} + ' FCFA'"></span>
+        </div>
+
+        <div class="invoice-footer">
+            Merci pour votre confiance — EGECOM-KC
+        </div>
     </div>
 
-    <h3 style="margin-top: 20px; margin-bottom: 10px;">📦 Poteaux vendus :</h3>
-    <ul style="list-style-type: none; padding-left: 0;">
-        <li th:each="poteau : ${vente.detailsPoteaux}" 
-            style="padding: 10px; background: white; border: 1px solid #ecf0f1; margin-bottom: 5px; border-radius: 5px;">
-            ✅ <span th:text="${poteau}"></span>
-        </li>
-    </ul>
 </div>
 </body>
 </html>

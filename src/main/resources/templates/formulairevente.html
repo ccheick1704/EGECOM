@@ -4,87 +4,125 @@
     <meta charset="UTF-8">
     <title>Nouvelle Vente</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .ligne-table input, .ligne-table select { width: 100%; padding: 8px; box-sizing: border-box; }
+        .ligne-table td { padding: 6px; vertical-align: top; }
+        .montant-cell { text-align: right; font-weight: bold; white-space: nowrap; }
+        .totaux { margin-top: 20px; text-align: right; font-size: 1.2rem; }
+        .btn-remove { background: #ef4444; color: white; border: none; border-radius: 4px; padding: 6px 10px; cursor: pointer; }
+        .poles-list {
+            max-height: 130px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 6px;
+            background: #f8fafc;
+            font-size: 0.85rem;
+        }
+        .poles-list label { display: block; margin: 3px 0; cursor: pointer; }
+    </style>
 </head>
 <body>
-<div class="container" style="max-width: 900px;">
-    
-    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ecf0f1; margin-bottom: 25px; padding-bottom: 10px;">
-        <h1 style="border: none; margin: 0; padding: 0;">💰 Enregistrer une Vente</h1>
+<div class="container" style="max-width: 1100px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #ecf0f1; margin-bottom:25px; padding-bottom:10px;">
+        <h1 style="margin:0;">💰 Enregistrer une Vente</h1>
         <a th:href="@{/ventes}" class="btn btn-secondary">👁️ Voir l'historique</a>
     </div>
 
     <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
 
-    <form th:action="@{/ventes/sauvegarder}" th:object="${venteRequest}" method="post" class="form">
-        
-		<!-- SECTION CLIENT -->
-		<div class="card" style="margin-bottom: 20px; padding: 20px; background: #f8f9fa;">
-		    <h3 style="margin-bottom: 15px; color: #2c3e50;">👤 Informations Client</h3>
-		    
-		    <!-- LE TOGGLE SWITCH -->
-		    <div class="toggle-container">
-		        <span>Client Existant</span>
-		        <!-- Le th:field fait le lien direct avec le boolean estNouveauClient -->
-				<label class="switch">
-				    <input type="checkbox" id="toggleNouveauClient" th:field="*{estNouveauClient}" onchange="toggleClient(this)">
-				    <span class="slider"></span>
-				</label>
-		        <span>Nouveau Client</span>
-		    </div>
+    <form th:action="@{/ventes/sauvegarder}" th:object="${venteRequest}" method="post">
 
-		    <!-- Div Client Existant -->
-		    <div id="divClientExistant">
-		        <div class="form-group">
-		            <select th:field="*{idClient}" class="form-control">
-		                <option value="">-- Choisir un client --</option>
-		                <option th:each="c : ${clients}" th:value="${c.idClient}" th:text="${c.nom + ' ' + (c.prenom != null ? c.prenom : '')}"></option>
-		            </select>
-		        </div>
-		    </div>
-
-		    <!-- Div Nouveau Client (Caché par défaut) -->
-		    <div id="divNouveauClient" style="display: none;">
-		        <!-- On n'a plus besoin du champ hiddenEstNouveau, le checkbox gère le boolean -->
-		        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-		            <div class="form-group">
-		                <label>Nom </label>
-		                <input type="text" th:field="*{nomNouveauClient}" class="form-control">
-		            </div>
-		            <div class="form-group">
-		                <label>Prénom</label>
-		                <input type="text" th:field="*{prenomNouveauClient}" class="form-control">
-		            </div>
-		            <div class="form-group">
-		                <label>Téléphone</label>
-		                <input type="text" th:field="*{telephoneNouveauClient}" class="form-control">
-		            </div>
-		            <div class="form-group">
-		                <label>Adresse</label>
-		                <input type="text" th:field="*{adresseNouveauClient}" class="form-control">
-		            </div>
-		        </div>
-		    </div>
-		</div>
-        <!-- SECTION POTEAUX -->
-        <div class="card" style="margin-bottom: 20px; padding: 20px;">
-            <h3 style="margin-bottom: 15px; color: #2c3e50;">📦 Poteaux à vendre</h3>
-            
-            <div class="form-group">
-                <label></label>
-                <!-- Multiple select pour choisir plusieurs poteaux -->
-                <select th:field="*{idPoteaux}" class="form-control" multiple style="height: 150px;" required>
-                    <option th:each="p : ${poteauxDisponibles}" th:value="${p.idPoteau}" 
-                            th:text="${'N° ' + p.numeroSerie + '/' + p.anneeProduction + ' - ' + p.getProduction().getTypePoteau().getCodeType() + ' (' + p.getProduction().getSite().getNom() + ')'}">
-                    </option>
-                </select>
-                <small style="color: #7f8c8d;">Seuls les poteaux ayant atteint 21 jours apparaissent ici.</small>
+        <!-- Client -->
+        <div class="card" style="margin-bottom:20px; padding:20px; background:#f8f9fa;">
+            <h3 style="margin-bottom:15px;">👤 Informations Client</h3>
+            <div class="toggle-container">
+                <span>Client Existant</span>
+                <label class="switch">
+                    <input type="checkbox" id="toggleNouveauClient" th:field="*{estNouveauClient}" onchange="toggleClient(this)">
+                    <span class="slider"></span>
+                </label>
+                <span>Nouveau Client</span>
             </div>
 
-            <div class="form-group">
-                <label>Prix Unitaire (FCFA) </label>
-                <input type="number" step="0.01" th:field="*{prixUnitaire}" class="form-control" required placeholder="">
+            <div id="divClientExistant">
+                <div class="form-group">
+                    <select th:field="*{idClient}" class="form-control">
+                        <option value="">-- Choisir un client --</option>
+                        <option th:each="c : ${clients}" th:value="${c.idClient}"
+                                th:text="${c.nom + ' ' + (c.prenom != null ? c.prenom : '')}"></option>
+                    </select>
+                </div>
+            </div>
+            <div id="divNouveauClient" style="display:none;">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                    <div class="form-group"><label>Nom *</label><input type="text" th:field="*{nomNouveauClient}" class="form-control"></div>
+                    <div class="form-group"><label>Prénom</label><input type="text" th:field="*{prenomNouveauClient}" class="form-control"></div>
+                    <div class="form-group"><label>Téléphone</label><input type="text" th:field="*{telephoneNouveauClient}" class="form-control"></div>
+                    <div class="form-group"><label>Adresse</label><input type="text" th:field="*{adresseNouveauClient}" class="form-control"></div>
+                </div>
             </div>
         </div>
+
+        <!-- Site -->
+        <div class="card" style="margin-bottom:20px; padding:20px;">
+            <h3 style="margin-bottom:15px;">🏢 Site de vente</h3>
+            <div th:if="${isLocked}">
+                <input type="text" class="form-control" th:value="${nomSiteActuel}" readonly style="background:#e9ecef; font-weight:bold;">
+                <input type="hidden" th:field="*{idSite}" id="siteLockedInput">
+            </div>
+            <div th:if="${!isLocked}">
+                <select th:field="*{idSite}" id="siteSelect" class="form-control" required onchange="onSiteChange()">
+                    <option value="">-- Choisir l'usine --</option>
+                    <option th:each="s : ${sites}" th:value="${s.idSite}" th:text="${s.nom}"></option>
+                </select>
+            </div>
+        </div>
+
+		<!-- Lignes de vente -->
+		<div class="card" style="margin-bottom:20px; padding:20px;">
+		    <h3 style="margin-bottom:15px;">📦 Détail de la vente</h3>
+		    <table class="table ligne-table" id="ligneTable">
+		        <thead>
+		            <tr>
+		                <th style="width:170px;">Type de Poteau</th>
+		                <th>Poteaux prêts à vendre (≥ 21 jours)</th>
+		                <th style="width:130px;">Prix Unitaire</th>
+		                <th style="width:130px;">Montant</th>
+		                <th style="width:50px;"></th>
+		            </tr>
+		        </thead>
+		        <tbody id="ligneBody">
+		            <tr th:each="ligne, stat : *{lignes}" class="ligne-row" th:attr="data-index=${stat.index}">
+		                <td>
+		                    <select th:field="*{lignes[__${stat.index}__].idType}"
+		                            class="form-control type-select" required
+		                            onchange="renderPolesForRow(this.closest('tr'))">
+		                        <option value="">-- Type --</option>
+		                        <option th:each="t : ${typesPoteaux}"
+		                                th:value="${t.idType}" th:text="${t.codeType}"></option>
+		                    </select>
+		                </td>
+		                <td>
+		                    <div class="poles-list"></div>
+		                    <small>Sélectionnés : <span class="selected-count">0</span></small>
+		                </td>
+		                <td>
+		                    <input type="number" step="0.01"
+		                           th:field="*{lignes[__${stat.index}__].prixUnitaire}"
+		                           class="form-control prix-input" oninput="recalc()">
+		                </td>
+		                <td class="montant-cell">0 FCFA</td>
+		                <td><button type="button" class="btn-remove" onclick="removeRow(this)">✖</button></td>
+		            </tr>
+		        </tbody>
+		    </table>
+
+		    <button type="button" class="btn btn-secondary" onclick="addRow()">➕ Nouveau élément</button>
+		    <div class="totaux">
+		        <strong>MONTANT TOTAL : <span id="totalDisplay">0</span> FCFA</strong>
+		    </div>
+		</div>
 
         <div class="actions">
             <button type="submit" class="btn btn-success">💾 Valider la Vente</button>
@@ -93,25 +131,158 @@
     </form>
 </div>
 
-<!-- Script pour basculer entre les deux types de clients -->
-<script>
-    // On reçoit l'élément checkbox en paramètre
-    function toggleClient(checkbox) {
-        // On vérifie s'il est coché
-        var isNouveau = checkbox.checked;
-        
-        // On affiche/cache les bonnes sections
-        document.getElementById('divNouveauClient').style.display = isNouveau ? 'block' : 'none';
-        document.getElementById('divClientExistant').style.display = isNouveau ? 'none' : 'block';
+<!-- Template pour nouvelle ligne -->
+<template id="ligneTemplate">
+    <tr class="ligne-row" data-index="__INDEX__">
+        <td>
+            <select name="lignes[__INDEX__].idType" class="form-control type-select" required onchange="renderPolesForRow(this.closest('tr'))">
+                <option value="">-- Type --</option>
+                <option th:each="t : ${typesPoteaux}" th:value="${t.idType}" th:text="${t.codeType}"></option>
+            </select>
+        </td>
+        <td>
+            <div class="poles-list"></div>
+            <small>Sélectionnés : <span class="selected-count">0</span></small>
+        </td>
+        <td>
+            <input type="number" step="0.01" name="lignes[__INDEX__].prixUnitaire" class="form-control prix-input" oninput="recalc()">
+        </td>
+        <td class="montant-cell">0 FCFA</td>
+        <td><button type="button" class="btn-remove" onclick="removeRow(this)">✖</button></td>
+    </tr>
+</template>
+
+<script th:inline="javascript">
+    let ALL_POTEAUX = /*[[${poteaux}]]*/ [];
+    if (!Array.isArray(ALL_POTEAUX)) ALL_POTEAUX = [];
+
+    function getSelectedSiteId() {
+        const locked = document.getElementById('siteLockedInput');
+        if (locked) return locked.value;
+        const sel = document.getElementById('siteSelect');
+        return sel ? sel.value : '';
     }
 
-    // Au chargement de la page, on s'assure que l'état est correct
-    document.addEventListener("DOMContentLoaded", function() {
-        // On sélectionne la case et on l'envoie à la fonction
-        var checkbox = document.querySelector('.switch input[type="checkbox"]');
-        if (checkbox) {
-            toggleClient(checkbox);
+    function onSiteChange() {
+        document.querySelectorAll('#ligneBody .ligne-row').forEach(row => renderPolesForRow(row));
+    }
+
+    function renderPolesForRow(row) {
+        const typeId = row.querySelector('.type-select').value;
+        const siteId = getSelectedSiteId();
+        const container = row.querySelector('.poles-list');
+        container.innerHTML = '';
+
+        if (!siteId || !typeId) {
+            container.innerHTML = '<small style="color:#7f8c8d;">Choisissez un site et un type</small>';
+            recalc();
+            return;
         }
+
+        const dispo = ALL_POTEAUX.filter(p =>
+            String(p.idSite) === String(siteId) &&
+            String(p.idType) === String(typeId) &&
+            p.ageJours >= 21 &&
+            p.statutStock === 'PRET_A_VENDRE'
+        );
+
+        if (dispo.length === 0) {
+            container.innerHTML = '<small style="color:#e74c3c;">Aucun poteau prêt à vendre (≥ 21 j) pour ce type</small>';
+        } else {
+            dispo.forEach(p => {
+                const label = document.createElement('label');
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.value = p.idPoteau;
+                cb.className = 'poteau-checkbox';
+                cb.name = `lignes[${row.dataset.index}].idPoteaux`;
+                cb.onchange = function () { onCheckboxChange(this); recalc(); };
+                if (isPoleSelectedElsewhere(p.idPoteau, row)) cb.disabled = true;
+                label.appendChild(cb);
+                label.appendChild(document.createTextNode(
+                    ` N° ${p.numeroSerie}/${p.anneeProduction} (${p.ageJours} j)`
+                ));
+                container.appendChild(label);
+            });
+        }
+        recalc();
+    }
+
+    function isPoleSelectedElsewhere(id, currentRow) {
+        return Array.from(document.querySelectorAll('.poteau-checkbox:checked')).some(cb =>
+            cb.value === String(id) && cb.closest('.ligne-row') !== currentRow
+        );
+    }
+
+    function onCheckboxChange(cb) {
+        const val = cb.value;
+        const currentRow = cb.closest('.ligne-row');
+        document.querySelectorAll('.poteau-checkbox').forEach(other => {
+            if (other.closest('.ligne-row') !== currentRow && other.value === val) {
+                other.disabled = cb.checked;
+                if (cb.checked && other.checked) other.checked = false;
+            }
+        });
+    }
+
+    function recalc() {
+        let total = 0;
+        document.querySelectorAll('#ligneBody .ligne-row').forEach(row => {
+            const prix = parseFloat(row.querySelector('.prix-input')?.value) || 0;
+            const checked = row.querySelectorAll('.poteau-checkbox:checked').length;
+            const montant = prix * checked;
+            row.querySelector('.montant-cell').textContent = montant.toLocaleString('fr-FR') + ' FCFA';
+            const countSpan = row.querySelector('.selected-count');
+            if (countSpan) countSpan.textContent = checked;
+            total += montant;
+        });
+        const totalEl = document.getElementById('totalDisplay');
+        if (totalEl) totalEl.textContent = total.toLocaleString('fr-FR');
+    }
+
+    function addRow() {
+        const tbody = document.getElementById('ligneBody');
+        const idx = tbody.querySelectorAll('.ligne-row').length;
+        const html = document.getElementById('ligneTemplate').innerHTML.replace(/__INDEX__/g, idx);
+        const tr = document.createElement('tr');
+        tr.className = 'ligne-row';
+        tr.dataset.index = idx;
+        tr.innerHTML = html;
+        tbody.appendChild(tr);
+        reindex();
+        recalc();
+    }
+
+    function removeRow(btn) {
+        const row = btn.closest('tr');
+        const tbody = row.parentNode;
+        if (tbody.querySelectorAll('.ligne-row').length > 1) {
+            row.remove();
+            reindex();
+            recalc();
+        } else {
+            row.querySelector('.type-select').value = '';
+            row.querySelector('.prix-input').value = '';
+            row.querySelector('.poles-list').innerHTML = '';
+            recalc();
+        }
+    }
+
+    function reindex() {
+        const rows = document.querySelectorAll('#ligneBody .ligne-row');
+        rows.forEach((row, i) => {
+            row.dataset.index = i;
+            row.querySelectorAll('select, input').forEach(el => {
+                if (el.name) el.name = el.name.replace(/lignes\[\d+\]/, 'lignes[' + i + ']');
+            });
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const toggle = document.getElementById('toggleNouveauClient');
+        if (toggle) toggleClient(toggle);
+        document.querySelectorAll('#ligneBody .ligne-row').forEach(row => renderPolesForRow(row));
+        recalc();
     });
 </script>
 </body>

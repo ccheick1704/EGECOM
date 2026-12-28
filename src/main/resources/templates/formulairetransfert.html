@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nouveau Transfert</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .poles-table th, .poles-table td { padding: 10px 12px; vertical-align: middle; }
+        .poles-table tbody tr:hover { background: #f8fafc; }
+        .poles-table input[type="checkbox"] { transform: scale(1.2); cursor: pointer; }
+    </style>
+</head>
+<body>
+<div class="container" style="max-width: 1200px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #ecf0f1; margin-bottom:25px; padding-bottom:10px;">
+        <h1 style="margin:0;">🚚 Nouveau Transfert vers un Entrepôt</h1>
+        <a th:href="@{/transferts}" class="btn btn-secondary">👁️ Voir l'historique</a>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <form th:action="@{/transferts/sauvegarder}" th:object="${transfertRequest}" method="post">
+
+        <!-- Source + Destination -->
+        <div class="card" style="margin-bottom:20px; padding:20px; background:#f8f9fa;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+
+                <div class="form-group">
+                    <label>🏭 Site source (production)</label>
+                    <div th:if="${isLocked}">
+                        <input type="text" class="form-control" th:value="${nomSiteSource}" readonly
+                               style="background:#e9ecef; font-weight:bold;">
+                        <input type="hidden" th:field="*{idSiteSource}" id="sourceSiteHidden">
+                    </div>
+                    <div th:if="${!isLocked}">
+                        <select th:field="*{idSiteSource}" id="sourceSiteSelect" class="form-control" required
+                                onchange="onSourceChange(this)">
+                            <option value="">-- Choisir le site source --</option>
+                            <option th:each="s : ${sitesSource}"
+                                    th:if="${s.getType().name() != 'ENTREPOT'}"
+                                    th:value="${s.getIdSite()}" th:text="${s.getNom()}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>📦 Entrepôt destination </label>
+                    <select th:field="*{idSiteDestination}" id="destSiteSelect" class="form-control" required
+                            onchange="onDestinationChange(this)">
+                        <option value="">-- Choisir un entrepôt --</option>
+                        <option th:each="e : ${entrepots}"
+                                th:value="${e.getIdSite()}"
+                                th:text="${e.getNom()}"
+                                th:attr="data-nom=${e.getNom()}"></option>
+                    </select>
+                    <small th:if="${#lists.isEmpty(entrepots)}" style="color:#e74c3c; display:block; margin-top:6px;">
+                        Aucun entrepôt configuré. Créez d'abord un site de type ENTREPOT  dans Paramètres → Sites.
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tableau des poteaux (comme le Stock) -->
+        <div class="card" style="margin-bottom:20px; padding:0; overflow:hidden;">
+            <div style="padding:18px 20px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="margin:0;">🧱 Poteaux disponibles (≥ 21 jours)</h3>
+                <span style="color:#7f8c8d;">Sélectionnés : <strong id="selectedCount">0</strong></span>
+            </div>
+
+            <table class="table poles-table" id="polesTable">
+                <thead>
+                <tr>
+                    <th style="white-space:nowrap;">N° Série</th>
+                    <th style="white-space:nowrap;">Type de Poteau</th>
+                    <th style="white-space:nowrap;">Site actuel</th>
+                    <th style="white-space:nowrap;">Date d'entrée</th>
+                    <th style="white-space:nowrap;">Âge (Jours)</th>
+                    <th style="white-space:nowrap;">Statut</th>
+                    <th style="white-space:nowrap;">Entrepôt destination</th>
+                    <th style="text-align:center; white-space:nowrap;">Sélection</th>
+                </tr>
+                </thead>
+                <tbody id="polesBody"></tbody>
+            </table>
+
+            <div id="emptyMessage" style="display:none; text-align:center; padding:30px; color:#7f8c8d;">
+                Aucun poteau prêt à être transféré (âge ≥ 21 jours) pour ce site.
+            </div>
+        </div>
+
+        
+
+        <div class="actions">
+            <button type="submit" class="btn btn-success">💾 Valider le transfert</button>
+            <a th:href="@{/transferts}" class="btn btn-danger">Annuler</a>
+        </div>
+    </form>
+</div>
+
+<script th:inline="javascript">
+    const ALL_POTEAUX = /*[[${poteaux}]]*/ [];
+
+    function getSourceSiteId() {
+        const hidden = document.getElementById('sourceSiteHidden');
+        if (hidden) return hidden.value;
+        const sel = document.getElementById('sourceSiteSelect');
+        return sel ? sel.value : '';
+    }
+
+    function getDestinationName() {
+        const sel = document.getElementById('destSiteSelect');
+        if (!sel || !sel.value) return '—';
+        const opt = sel.options[sel.selectedIndex];
+        return opt ? opt.getAttribute('data-nom') || opt.text : '—';
+    }
+
+    function onSourceChange() {
+        renderPoles();
+    }
+
+    function onDestinationChange() {
+        renderPoles();
+    }
+
+    function renderPoles() {
+        const sourceId = getSourceSiteId();
+        const destName = getDestinationName();
+        const tbody = document.getElementById('polesBody');
+        const emptyMsg = document.getElementById('emptyMessage');
+        tbody.innerHTML = '';
+        document.getElementById('selectedCount').textContent = '0';
+
+        if (!sourceId) {
+            emptyMsg.style.display = 'block';
+            emptyMsg.textContent = 'Choisissez un site source.';
+            return;
+        }
+
+        // ⚠️ Uniquement les poteaux prêts à vendre (âge >= 21 jours)
+        const dispo = ALL_POTEAUX.filter(p =>
+            String(p.idSite) === String(sourceId) &&
+            p.ageJours >= 21 &&
+            p.statutStock === 'PRET_A_VENDRE'
+        );
+
+        if (dispo.length === 0) {
+            emptyMsg.style.display = 'block';
+            emptyMsg.textContent = 'Aucun poteau prêt à être transféré (≥ 21 jours) pour ce site.';
+            return;
+        }
+        emptyMsg.style.display = 'none';
+
+        dispo.forEach(p => {
+            const tr = document.createElement('tr');
+
+            tr.innerHTML = `
+                <td><strong>${p.numeroSerie}</strong> <span style="color:#7f8c8d;">/${p.anneeProduction}</span></td>
+                <td>${p.codeTypePoteau || ''}</td>
+                <td>${p.nomSite || ''}</td>
+                <td>${formatDate(p.dateEntreeStock)}</td>
+                <td><strong>${p.ageJours}</strong> jours</td>
+                <td><span style="background:#dcfce7; color:#16a34a; padding:5px 10px; border-radius:5px; font-weight:bold; font-size:0.85rem;">🟢 Prêt à vendre</span></td>
+                <td><span class="dest-badge" style="background:#eef2ff; color:#6366f1; padding:4px 10px; border-radius:6px; font-weight:600;">${destName}</span></td>
+                <td style="text-align:center;">
+                    <input type="checkbox" name="idPoteaux" value="${p.idPoteau}" onchange="updateCount()">
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function updateCount() {
+        document.getElementById('selectedCount').textContent =
+            document.querySelectorAll('#polesBody input[type="checkbox"]:checked').length;
+    }
+
+    function formatDate(iso) {
+        if (!iso) return '';
+        const d = iso.toString().substring(0, 10);
+        const [y, m, day] = d.split('-');
+        return `${day}/${m}/${y}`;
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        renderPoles();
+    });
+</script>
+</body>
+</html>

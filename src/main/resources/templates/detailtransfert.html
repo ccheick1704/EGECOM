@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Détail du Transfert</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .transfer-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 35px 40px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        .transfer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        .transfer-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        .transfer-meta {
+            color: #7f8c8d;
+            margin-top: 4px;
+        }
+        .transfer-route {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 18px 25px;
+            margin-bottom: 25px;
+        }
+        .route-block {
+            flex: 1;
+        }
+        .route-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+        .route-value {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .route-arrow {
+            font-size: 1.6rem;
+            color: #6366f1;
+            font-weight: 700;
+        }
+        .dest-badge {
+            background: #eef2ff;
+            color: #6366f1;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+        .poles-list {
+            list-style: none;
+            padding-left: 0;
+            margin: 0;
+        }
+        .poles-list li {
+            padding: 10px 14px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            color: #475569;
+        }
+        .info-row strong { color: #2c3e50; }
+        .transfer-footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.85rem;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 15px;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; padding: 0; max-width: none !important; }
+            .transfer-card { border: none; box-shadow: none; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+<div class="container" style="max-width: 900px;">
+
+    <!-- Actions (masquées à l'impression) -->
+    <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <a th:href="@{/transferts}" class="btn btn-secondary">⬅️ Retour</a>
+        <div style="display: flex; gap: 10px;">
+            <button type="button" onclick="window.print()" class="btn" style="background-color:#3498db; color:white;">
+                🖨️ Imprimer
+            </button>
+            
+        </div>
+    </div>
+
+    <!-- Bon de transfert -->
+    <div class="transfer-card">
+
+        <!-- En-tête -->
+        <div class="transfer-header">
+            <div>
+                <h1 style="margin: 0; color: #2c3e50;">🏭 EGECOM-KC</h1>
+                <div class="transfer-meta">Fabrication de poteaux électriques</div>
+            </div>
+            <div style="text-align: right;">
+                <div class="transfer-title">
+                    Transfert <span th:text="'#' + ${transfert.idTransfert}"></span>
+                </div>
+                <div class="transfer-meta"
+                     th:text="${#temporals.format(transfert.dateTransfert, 'dd/MM/yyyy HH:mm')}"></div>
+            </div>
+        </div>
+
+        <!-- Trajet source -> destination -->
+        <div class="transfer-route">
+            <div class="route-block">
+                <div class="route-label">Site source</div>
+                <div class="route-value" th:text="${transfert.nomSiteSource}"></div>
+            </div>
+            <div class="route-arrow">➜</div>
+            <div class="route-block">
+                <div class="route-label">Entrepôt destination</div>
+                <div class="route-value">
+                    <span class="dest-badge" th:text="${transfert.nomSiteDestination}"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Informations -->
+        <div style="margin-bottom: 25px;">
+            <div class="info-row">
+                <span><strong>Auteur :</strong></span>
+                <span th:text="${transfert.auteur}"></span>
+            </div>
+            <div class="info-row">
+                <span><strong>Nombre de poteaux :</strong></span>
+                <span th:text="${transfert.nombrePoteaux} + ' poteau(x)'"></span>
+            </div>
+            <div class="info-row" th:if="${transfert.observation != null and !transfert.observation.isEmpty()}">
+                <span><strong>Observation :</strong></span>
+                <span th:text="${transfert.observation}"></span>
+            </div>
+        </div>
+
+        <!-- Poteaux transférés -->
+        <h3 style="margin: 0 0 12px 0;">📦 Poteaux transférés</h3>
+
+        <ul class="poles-list" th:if="${transfert.detailsPoteaux != null and !#lists.isEmpty(transfert.detailsPoteaux)}">
+            <li th:each="d : ${transfert.detailsPoteaux}">
+                ✅ <span th:text="${d}"></span>
+            </li>
+        </ul>
+
+        <div th:if="${transfert.detailsPoteaux == null or #lists.isEmpty(transfert.detailsPoteaux)}"
+             style="text-align: center; color: #94a3b8; padding: 25px;">
+            Aucun poteau associé à ce transfert.
+        </div>
+
+        <div class="transfer-footer">
+            Bon de transfert interne — EGECOM-KC
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

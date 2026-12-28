@@ -17,4 +17,5 @@ public class VenteDto {
     private int nombrePoteaux;
     private BigDecimal montantTotal;
     private List<String> detailsPoteaux;
+    private List<LigneVenteDetailDto> lignesDetail;
 }

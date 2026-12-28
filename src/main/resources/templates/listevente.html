@@ -4,60 +4,119 @@
     <meta charset="UTF-8">
     <title>Historique des Ventes</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 25px; }
+        .stat-card { background: white; border-radius: 12px; padding: 20px 25px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 15px; }
+        .stat-icon { font-size: 2rem; }
+        .stat-label { font-size: 0.8rem; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+        .stat-value { font-size: 1.5rem; font-weight: 700; color: #2c3e50; }
+        .badge-id { background: #eef2ff; color: #6366f1; padding: 4px 10px; border-radius: 6px; font-weight: 600; font-size: 0.85rem; }
+        .client-cell { display: flex; align-items: center; gap: 10px; }
+        .client-avatar { width: 32px; height: 32px; background: #3498db; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.85rem; flex-shrink: 0; }
+        .montant-cell { text-align: right; color: #16a34a; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .badge-count { background: #fef3c7; color: #d97706; padding: 4px 10px; border-radius: 6px; font-weight: 600; font-size: 0.85rem; white-space: nowrap; }
+        .search-box { margin-bottom: 20px; }
+        .search-box input { width: 100%; padding: 12px 15px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; box-sizing: border-box; }
+        .search-box input:focus { outline: none; border-color: #3498db; box-shadow: 0 0 0 3px rgba(52,152,219,0.15); }
+        .empty-state { text-align: center; padding: 40px 20px; color: #94a3b8; }
+        .empty-state-icon { font-size: 3rem; margin-bottom: 10px; }
+    </style>
 </head>
 <body>
-<div class="container" style="max-width: 1200px;"> <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ecf0f1; margin-bottom: 25px; padding-bottom: 10px;">
+<div class="container" style="max-width: 1200px;">
+
+    <!-- En-tête -->
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ecf0f1; margin-bottom: 25px; padding-bottom: 10px;">
         <h1 style="border: none; margin: 0; padding: 0;">💰 Historique des Ventes</h1>
-        <a th:href="@{/ventes/nouveau}" class="btn btn-success">➕ Nouvelle Vente</a>
+        <div style="display: flex; gap: 10px;">
+            <a th:href="@{/dashboard}" class="btn btn-secondary">⬅️ Retour</a>
+            <a th:href="@{/ventes/nouveau}" class="btn btn-success">➕ Nouvelle Vente</a>
+        </div>
     </div>
 
-	<table class="table">
-	    <thead>
-	        <tr>
-	            <th>N° Vente</th>
-	            <th style="white-space: nowrap;">Date</th>
-	            <th style="white-space: nowrap; min-width: 150px;">Client</th>
-	            <!-- Ajout de white-space: nowrap sur Nb Poteaux -->
-	            <th style="white-space: nowrap;">Nb Poteaux</th>
-	            <!-- Ajout de white-space: nowrap sur Montant Total -->
-	            <th style="white-space: nowrap;">Montant Total</th>
-	            <th style="text-align: center; white-space: nowrap;">Actions</th>
-	        </tr>
-	    </thead>
-	    <tbody>
-	        <tr th:each="vente : ${ventes}">
-	            <td th:text="${vente.idVente}"></td>
-	            
-	            <td style="white-space: nowrap;" th:text="${#temporals.format(vente.dateVente, 'dd/MM/yyyy')}"></td>
-	            
-	            <!-- Le nom du client sur une ligne -->
-	            <td style="white-space: nowrap;"><strong th:text="${vente.nomClient}"></strong></td>
-	            
-	            <!-- Nb Poteaux sur une ligne -->
-	            <td style="white-space: nowrap;" th:text="${vente.nombrePoteaux} + ' poteau(x)'"></td>
-	            
-	            <!-- Montant Total sur une ligne -->
-	          <td style="white-space: nowrap; color: #16a34a; font-weight: bold;" th:text="${#numbers.formatDecimal(vente.montantTotal, 1, 0)} + ' FCFA'"></td>
-	            
-	            <td style="text-align: center; white-space: nowrap;">
-	                <div style="display: flex; justify-content: center; gap: 8px; white-space: nowrap;">
-	                    <a th:href="@{/ventes/details/{id}(id=${vente.idVente})}" 
-	                       class="btn" style="background-color: #3498db; color: white; padding: 6px 12px; font-size: 0.9rem;">
-	                       👁️ Détails
-	                    </a>
-	                    <a th:href="@{/ventes/supprimer/{id}(id=${vente.idVente})}" 
-	                       class="btn btn-danger" style="padding: 6px 12px; font-size: 0.9rem;" 
-	                       onclick="return confirm('Attention : Annuler cette vente remettra les poteaux en stock. Confirmer ?');">
-	                       🗑️ Annuler
-	                    </a>
-	                </div>
-	            </td>
-	        </tr>
-	        <tr th:if="${#lists.isEmpty(ventes)}">
-	            <td colspan="6" style="text-align: center; color: #7f8c8d; padding: 20px;">Aucune vente enregistrée.</td>
-	        </tr>
-	    </tbody>
-	</table>
+    
+
+    <!-- Tableau -->
+    <table class="table" id="ventesTable">
+        <thead>
+            <tr>
+                <th style="white-space: nowrap;">N° Vente</th>
+                <th style="white-space: nowrap;">Date</th>
+                <th style="white-space: nowrap; min-width: 200px;">Client</th>
+                <th style="white-space: nowrap; text-align: center;">Nb Poteaux</th>
+                <th style="white-space: nowrap; text-align: right;">Montant Total</th>
+                <th style="text-align: center; white-space: nowrap;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="vente : ${ventes}" th:attr="data-client=${vente.nomClient}">
+                <td><span class="badge-id" th:text="'#' + ${vente.idVente}"></span></td>
+                <td style="white-space: nowrap;" th:text="${#temporals.format(vente.dateVente, 'dd/MM/yyyy')}"></td>
+                <td>
+                    <div class="client-cell">
+                        <div class="client-avatar"
+                             th:text="${#strings.isEmpty(vente.nomClient) ? '?' : #strings.substring(vente.nomClient, 0, 1)}"></div>
+                        <strong th:text="${vente.nomClient}"></strong>
+                    </div>
+                </td>
+                <td style="text-align: center;">
+                    <span class="badge-count" th:text="${vente.nombrePoteaux} + ' poteau(x)'"></span>
+                </td>
+				<td class="montant-cell"
+				th:text="${#numbers.formatInteger(vente.montantTotal, 1, 'WHITESPACE')} + ' FCFA'"></td>
+                <td style="text-align: center; white-space: nowrap;">
+                    <div style="display: flex; justify-content: center; gap: 8px; white-space: nowrap;">
+                        <a th:href="@{/ventes/details/{id}(id=${vente.idVente})}"
+                           class="btn" style="background-color: #3498db; color: white; padding: 6px 12px; font-size: 0.9rem;">
+                           👁️ Détails
+                        </a>
+                        <a th:href="@{/ventes/supprimer/{id}(id=${vente.idVente})}"
+                           class="btn btn-danger" style="padding: 6px 12px; font-size: 0.9rem;"
+                           onclick="return confirm('Attention : Annuler cette vente remettra les poteaux en stock. Confirmer ?');">
+                           🗑️ Annuler
+                        </a>
+                    </div>
+                </td>
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(ventes)}">
+                <td colspan="6" class="empty-state">
+                    <div class="empty-state-icon">📭</div>
+                    Aucune vente enregistrée pour le moment.
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Message si recherche sans résultat -->
+    <div id="emptySearch" class="empty-state" style="display:none;">
+        <div class="empty-state-icon">🔍</div>
+        Aucune vente ne correspond à votre recherche.
+    </div>
+
 </div>
+
+<script>
+(function () {
+    const input = document.getElementById('searchClient');
+    const rows  = Array.from(document.querySelectorAll('#ventesTable tbody tr[data-client]'));
+    const empty = document.getElementById('emptySearch');
+
+    function applyFilter() {
+        const q = input.value.trim().toLowerCase();
+        let visible = 0;
+        rows.forEach(r => {
+            const c = (r.dataset.client || '').toLowerCase();
+            const match = !q || c.includes(q);
+            r.style.display = match ? '' : 'none';
+            if (match) visible++;
+        });
+        empty.style.display = (q && visible === 0) ? 'block' : 'none';
+    }
+
+    input.addEventListener('input', applyFilter);
+})();
+</script>
+
 </body>
 </html>

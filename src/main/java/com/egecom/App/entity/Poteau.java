@@ -8,9 +8,13 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 
+
 @Entity
-@Table(name = "poteaux", 
-       uniqueConstraints = @UniqueConstraint(columnNames = {"numero_serie", "annee_production", "id_site"}))
+@Table(name = "poteaux",
+       uniqueConstraints = @UniqueConstraint(
+               name = "uniq_poteau_par_date",
+               columnNames = {"numero_serie", "date_entree_stock", "id_site"}))
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

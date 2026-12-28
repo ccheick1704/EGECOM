@@ -11,18 +11,23 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class PoteauDto {
 
+    // --- Identité du poteau ---
     private Integer idPoteau;
     private String numeroSerie;
     private Integer anneeProduction;
-    
-    // Infos issues de la production liée
-    private String codeTypePoteau;
-    private String nomSite;
-    
-    // Calculs
     private LocalDate dateEntreeStock;
+
+    // --- Informations de production ---
+    private String codeTypePoteau;
+    private Integer idType;     
+
+    // --- Informations de site ---
+    private String nomSite;
+    private Integer idSite;     
+
+    // --- Calculs & statut ---
     private long ageJours;
-    private String statutStock; 
-    private String couleurBadge; 
-    private boolean estRecycle; 
+    private String statutStock;     
+    private String couleurBadge;    
+    private boolean estRecycle;     
 }

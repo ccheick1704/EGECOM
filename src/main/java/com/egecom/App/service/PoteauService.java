@@ -2,14 +2,9 @@ package com.egecom.App.service;
 
 import com.egecom.App.Dto.PoteauDto;
 import com.egecom.App.Dto.RecyclageRequest;
-import com.egecom.App.entity.Poteau;
-import com.egecom.App.entity.Production;
-import com.egecom.App.entity.Site;
-import com.egecom.App.entity.TypePoteau;
+import com.egecom.App.entity.*;
 import com.egecom.App.enums.StatutPoteau;
-import com.egecom.App.repository.PoteauRepository;
-import com.egecom.App.repository.ProductionRepository;
-import com.egecom.App.repository.TypePoteauRepository;
+import com.egecom.App.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,9 +20,12 @@ import java.util.stream.Collectors;
 public class PoteauService {
 
     private final PoteauRepository poteauRepository;
-    private final TypePoteauRepository typePoteauRepository; 
-    private final ProductionRepository productionRepository; 
+    private final TypePoteauRepository typePoteauRepository;
+    private final ProductionRepository productionRepository;
 
+    // =========================================================
+    // 1. LISTER TOUS LES POTEAUX (Vue DG)
+    // =========================================================
     @Transactional(readOnly = true)
     public List<PoteauDto> getAllPoteaux() {
         return poteauRepository.findAll()
@@ -36,12 +34,9 @@ public class PoteauService {
                 .collect(Collectors.toList());
     }
 
-    @Transactional(readOnly = true)
-    public PoteauDto getPoteauById(Integer id) {
-        Poteau poteau = poteauRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Poteau introuvable"));
-        return convertirEnDto(poteau);
-    }
+    // =========================================================
+    // 2. LISTER LES POTEAUX D'UN SITE (Vue Chef d'Usine)
+    // =========================================================
     @Transactional(readOnly = true)
     public List<PoteauDto> getPoteauxBySite(Integer idSite) {
         return poteauRepository.findBySiteIdSite(idSite)
@@ -50,6 +45,19 @@ public class PoteauService {
                 .collect(Collectors.toList());
     }
 
+    // =========================================================
+    // 3. RÉCUPÉRER UN POTEAU PAR ID
+    // =========================================================
+    @Transactional(readOnly = true)
+    public PoteauDto getPoteauById(Integer id) {
+        Poteau poteau = poteauRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Poteau introuvable"));
+        return convertirEnDto(poteau);
+    }
+
+    // =========================================================
+    // 4. SIGNALER UNE CASSE (poteau sain -> ENDOMMAGE)
+    // =========================================================
     @Transactional
     public void marquerEndommage(Integer idPoteau) {
         Poteau poteau = poteauRepository.findById(idPoteau)
@@ -66,71 +74,63 @@ public class PoteauService {
         poteauRepository.save(poteau);
         poteauRepository.flush();
     }
-    
-    @Transactional(readOnly = true)
-    public List<PoteauDto> searchPoteaux(String codeType, Integer siteId) {
-        List<Poteau> list;
-        if (siteId != null) {
-            list = poteauRepository
-                    .findByProductionTypePoteauCodeTypeContainingIgnoreCaseAndSiteIdSite(codeType, siteId);
-        } else {
-            list = poteauRepository
-                    .findByProductionTypePoteauCodeTypeContainingIgnoreCase(codeType);
-        }
-        return list.stream().map(this::convertirEnDto).collect(Collectors.toList());
-    }
 
+    // =========================================================
+    // 5. RECYCLER UN POTEAU ENDOMMAGÉ (créer un nouveau poteau)
+    // =========================================================
     @Transactional
     public void recyclerPoteau(RecyclageRequest request) {
-        
+
         Poteau ancienPoteau = poteauRepository.findById(request.getIdPoteauEndommage())
                 .orElseThrow(() -> new RuntimeException("Poteau endommagé introuvable"));
 
         if (ancienPoteau.getStatutStock() != StatutPoteau.ENDOMMAGE) {
             throw new RuntimeException("Ce poteau n'est pas marqué comme endommagé.");
         }
-
         if (poteauRepository.existsByPoteauParentIdPoteau(ancienPoteau.getIdPoteau())) {
             throw new RuntimeException("Ce poteau a déjà été recyclé ! Impossible de le faire deux fois.");
         }
-       
-        // ⚠️ On récupère le site de l'ancien poteau pour le nouveau
+
         Site site = ancienPoteau.getSite();
-        int anneeActuelle = LocalDate.now().getYear();
-        
-        // ⚠️ Vérification des doublons par rapport au SITE
-        if (poteauRepository.existsByNumeroSerieAndAnneeProductionAndSiteIdSite(
-                request.getNouveauNumeroSerie(), anneeActuelle, site.getIdSite())) {
-            throw new RuntimeException("Erreur : Le nouveau numéro n°" + request.getNouveauNumeroSerie() + 
-                " existe déjà pour cette année dans l'usine " + site.getNom());
+        LocalDate dateJour = LocalDate.now();
+        int anneeActuelle = dateJour.getYear();
+
+        // Nouvelle règle d'unicité : même numéro interdit le même jour pour la même usine
+        if (poteauRepository.existsByNumeroSerieAndDateEntreeStockAndSiteIdSite(
+                request.getNouveauNumeroSerie(), dateJour, site.getIdSite())) {
+            throw new RuntimeException("Erreur : Le nouveau numéro n°" + request.getNouveauNumeroSerie()
+                    + " du " + dateJour + " existe déjà dans l'usine " + site.getNom());
         }
 
         TypePoteau nouveauType = typePoteauRepository.findById(request.getIdNouveauType())
                 .orElseThrow(() -> new RuntimeException("Nouveau type de poteau introuvable"));
 
-        // Créer la ligne de Production pour le nouveau poteau
+        // Création de la ligne de production associée
         Production nouvelleProduction = new Production();
         nouvelleProduction.setNumeroSerie(request.getNouveauNumeroSerie());
         nouvelleProduction.setDateFabrication(LocalDateTime.now());
         nouvelleProduction.setTypePoteau(nouveauType);
-        nouvelleProduction.setSite(site); // ⚠️ On affecte le site
+        nouvelleProduction.setSite(site);
         productionRepository.save(nouvelleProduction);
 
-        // Créer le nouveau Poteau
+        // Création du nouveau poteau
         Poteau nouveauPoteau = new Poteau();
         nouveauPoteau.setProduction(nouvelleProduction);
         nouveauPoteau.setNumeroSerie(request.getNouveauNumeroSerie());
         nouveauPoteau.setAnneeProduction(anneeActuelle);
-        nouveauPoteau.setDateEntreeStock(LocalDate.now());
+        nouveauPoteau.setDateEntreeStock(dateJour);
         nouveauPoteau.setStatutStock(StatutPoteau.EN_MATURATION);
-        nouveauPoteau.setSite(site); // ⚠️ On affecte le site
-        nouveauPoteau.setPoteauParent(ancienPoteau); 
-        
+        nouveauPoteau.setSite(site);
+        nouveauPoteau.setPoteauParent(ancienPoteau);
+
         poteauRepository.save(nouveauPoteau);
         poteauRepository.flush();
         productionRepository.flush();
     }
 
+    // =========================================================
+    // 6. MAPPER Entité -> DTO
+    // =========================================================
     private PoteauDto convertirEnDto(Poteau poteau) {
         PoteauDto dto = new PoteauDto();
         dto.setIdPoteau(poteau.getIdPoteau());
@@ -138,18 +138,22 @@ public class PoteauService {
         dto.setAnneeProduction(poteau.getAnneeProduction());
         dto.setDateEntreeStock(poteau.getDateEntreeStock());
 
-        // ⚠️ On utilise le site direct du poteau
         if (poteau.getSite() != null) {
             dto.setNomSite(poteau.getSite().getNom());
-        }
-        
-        if (poteau.getProduction() != null && poteau.getProduction().getTypePoteau() != null) {
-            dto.setCodeTypePoteau(poteau.getProduction().getTypePoteau().getCodeType());
+            dto.setIdSite(poteau.getSite().getIdSite());
         }
 
+        if (poteau.getProduction() != null
+                && poteau.getProduction().getTypePoteau() != null) {
+            dto.setCodeTypePoteau(poteau.getProduction().getTypePoteau().getCodeType());
+            dto.setIdType(poteau.getProduction().getTypePoteau().getIdType());
+        }
+
+        // Calcul de l'âge
         long age = ChronoUnit.DAYS.between(poteau.getDateEntreeStock(), LocalDate.now());
         dto.setAgeJours(age);
 
+        // Statut réel (règle des 21 jours)
         StatutPoteau statutReel = poteau.getStatutStock();
         if (statutReel == StatutPoteau.EN_MATURATION && age >= 21) {
             statutReel = StatutPoteau.PRET_A_VENDRE;
@@ -159,13 +163,14 @@ public class PoteauService {
         switch (statutReel) {
             case EN_MATURATION: dto.setCouleurBadge("noir"); break;
             case PRET_A_VENDRE: dto.setCouleurBadge("vert"); break;
-            case ENDOMMAGE: dto.setCouleurBadge("rouge"); break;
-            case VENDU: dto.setCouleurBadge("bleu"); break;
-            default: dto.setCouleurBadge("gris");
+            case ENDOMMAGE:     dto.setCouleurBadge("rouge"); break;
+            case VENDU:         dto.setCouleurBadge("bleu"); break;
+            default:            dto.setCouleurBadge("gris");
         }
 
-        boolean aUnEnfant = poteauRepository.existsByPoteauParentIdPoteau(poteau.getIdPoteau());
-        dto.setEstRecycle(aUnEnfant);
+        // Recyclage déjà effectué ?
+        boolean dejaRecycle = poteauRepository.existsByPoteauParentIdPoteau(poteau.getIdPoteau());
+        dto.setEstRecycle(dejaRecycle);
 
         return dto;
     }
