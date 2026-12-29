@@ -32,14 +32,7 @@
         </select>
     </div>
 
-    <!-- Barre de recherche instantanée -->
-    <div style="margin-bottom:20px;">
-        <label style="display:block; margin-bottom:5px; font-weight:600; font-size:0.9rem;">
-            Rechercher par type de poteau
-        </label>
-        <input type="text" id="searchType" class="form-control"
-               placeholder="">
-    </div>
+    
 
     <!-- Carte compteur (masquée si recherche vide) -->
     <div id="searchSummary" class="card"
@@ -48,7 +41,6 @@
         <span id="searchCount" style="font-size:1.4rem; font-weight:bold; color:#6366f1; margin-left:8px;">0</span>
         <span>POTEAUX</span>
 
-        <!-- Compteurs sur la même ligne -->
         <span style="margin-left:20px; color:#16a34a; font-weight:bold;">
             <span id="countPrets">0</span> Prêt(s) à vendre
         </span>
@@ -57,7 +49,7 @@
         </span>
     </div>
 
-    <!-- Tableau -->
+    <!-- Tableau (sans colonne Statut) -->
     <table class="table" id="productionsTable">
         <thead>
             <tr>
@@ -65,7 +57,6 @@
                 <th>N° Série</th>
                 <th>Type Poteau</th>
                 <th>Site (Usine)</th>
-                <th>Statut Stock</th>
                 <th style="text-align: center;">Actions</th>
             </tr>
         </thead>
@@ -79,26 +70,6 @@
                 <td th:text="${prod.codeTypePoteau}"></td>
 
                 <td th:text="${prod.nomSite}"></td>
-
-                <!-- Statut Stock -->
-                <td>
-                    <span th:if="${prod.statutPoteau == 'EN_MATURATION'}"
-                          style="background: #e2e8f0; color: #111827; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.85rem;">
-                        ⚫ En Maturation
-                    </span>
-                    <span th:if="${prod.statutPoteau == 'PRET_A_VENDRE'}"
-                          style="background: #dcfce7; color: #16a34a; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.85rem;">
-                        🟢 Prêt à vendre
-                    </span>
-                    <span th:if="${prod.statutPoteau == 'ENDOMMAGE'}"
-                          style="background: #fee2e2; color: #ef4444; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.85rem;">
-                        🔴 Endommagé
-                    </span>
-                    <span th:if="${prod.statutPoteau == 'VENDU'}"
-                          style="background: #e0f2fe; color: #0284c7; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.85rem;">
-                        🔵 Vendu
-                    </span>
-                </td>
 
                 <!-- Actions -->
                 <td style="text-align: center;">
@@ -117,7 +88,7 @@
             </tr>
 
             <tr th:if="${#lists.isEmpty(productions)}">
-                <td colspan="6" style="text-align: center; color: #7f8c8d; padding: 20px;">
+                <td colspan="5" style="text-align: center; color: #7f8c8d; padding: 20px;">
                     Aucune production enregistrée pour cette usine.
                 </td>
             </tr>
