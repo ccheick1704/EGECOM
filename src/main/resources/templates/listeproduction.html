@@ -13,7 +13,7 @@
         <h1 style="border: none; margin: 0; padding: 0;">🏗️ Historique des Productions</h1>
         <div style="display: flex; gap: 10px;">
             <a th:href="@{/dashboard}" class="btn btn-secondary">⬅️ Retour</a>
-	        <a th:href="@{/stocks}" class="btn btn-secondary">👁️ Voir Stocks</a>
+            <a th:href="@{/stocks}" class="btn btn-secondary">👁️ Voir Stocks</a>
             <a th:href="@{/productions/nouveau}" class="btn btn-success">➕ Nouvelle Production</a>
         </div>
     </div>
@@ -46,7 +46,15 @@
          style="padding:15px 20px; margin-bottom:20px; background:#eef2ff; border-left:4px solid #6366f1; display:none;">
         <strong style="color:#2c3e50;">Type « <span id="searchTypeDisplay"></span> » :</strong>
         <span id="searchCount" style="font-size:1.4rem; font-weight:bold; color:#6366f1; margin-left:8px;">0</span>
-        <span></span>POTEAUX</span>
+        <span>POTEAUX</span>
+
+        <!-- Compteurs sur la même ligne -->
+        <span style="margin-left:20px; color:#16a34a; font-weight:bold;">
+            <span id="countPrets">0</span> Prêt(s) à vendre
+        </span>
+        <span style="margin-left:20px; color:#111827; font-weight:bold;">
+            <span id="countMaturation">0</span> En maturation
+        </span>
     </div>
 
     <!-- Tableau -->
@@ -57,13 +65,13 @@
                 <th>N° Série</th>
                 <th>Type Poteau</th>
                 <th>Site (Usine)</th>
-                
+                <th>Statut Stock</th>
                 <th style="text-align: center;">Actions</th>
             </tr>
         </thead>
         <tbody>
             <tr th:each="prod : ${productions}"
-                th:attr="data-type=${prod.codeTypePoteau}">
+                th:attr="data-type=${prod.codeTypePoteau},data-statut=${prod.statutPoteau}">
                 <td th:text="${#temporals.format(prod.dateFabrication, 'dd/MM/yyyy')}"></td>
 
                 <td><strong th:text="${prod.numeroSerie}"></strong></td>
@@ -72,7 +80,26 @@
 
                 <td th:text="${prod.nomSite}"></td>
 
-                
+                <!-- Statut Stock -->
+                <td>
+                    <span th:if="${prod.statutPoteau == 'EN_MATURATION'}"
+                          style="background: #e2e8f0; color: #111827; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.85rem;">
+                        ⚫ En Maturation
+                    </span>
+                    <span th:if="${prod.statutPoteau == 'PRET_A_VENDRE'}"
+                          style="background: #dcfce7; color: #16a34a; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.85rem;">
+                        🟢 Prêt à vendre
+                    </span>
+                    <span th:if="${prod.statutPoteau == 'ENDOMMAGE'}"
+                          style="background: #fee2e2; color: #ef4444; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.85rem;">
+                        🔴 Endommagé
+                    </span>
+                    <span th:if="${prod.statutPoteau == 'VENDU'}"
+                          style="background: #e0f2fe; color: #0284c7; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.85rem;">
+                        🔵 Vendu
+                    </span>
+                </td>
+
                 <!-- Actions -->
                 <td style="text-align: center;">
                     <div style="display: flex; justify-content: center; gap: 8px; white-space: nowrap;">
@@ -104,33 +131,42 @@
 
     <script>
     (function () {
-        const input   = document.getElementById('searchType');
-        const rows    = Array.from(document.querySelectorAll('#productionsTable tbody tr[data-type]'));
-        const summary = document.getElementById('searchSummary');
-        const countEl = document.getElementById('searchCount');
-        const typeEl  = document.getElementById('searchTypeDisplay');
-        const empty   = document.getElementById('emptyRow');
+        const input       = document.getElementById('searchType');
+        const rows        = Array.from(document.querySelectorAll('#productionsTable tbody tr[data-type]'));
+        const summary     = document.getElementById('searchSummary');
+        const countEl     = document.getElementById('searchCount');
+        const typeEl      = document.getElementById('searchTypeDisplay');
+        const empty       = document.getElementById('emptyRow');
+        const cPrets      = document.getElementById('countPrets');
+        const cMaturation = document.getElementById('countMaturation');
 
         function applyFilter() {
             const q = input.value.trim().toLowerCase();
-            let visible = 0;
+            let visible = 0, prets = 0, maturation = 0;
 
             rows.forEach(row => {
-                const type = (row.dataset.type || '').toLowerCase();
-                const match = !q || type.includes(q);
+                const type   = (row.dataset.type || '').toLowerCase();
+                const statut = row.dataset.statut || '';
+                const match  = !q || type.includes(q);
                 row.style.display = match ? '' : 'none';
-                if (match) visible++;
+
+                if (match) {
+                    visible++;
+                    if (statut === 'PRET_A_VENDRE') prets++;
+                    else if (statut === 'EN_MATURATION') maturation++;
+                }
             });
 
             if (q) {
                 summary.style.display = 'block';
                 typeEl.textContent = input.value.trim();
                 countEl.textContent = visible;
+                cPrets.textContent = prets;
+                cMaturation.textContent = maturation;
             } else {
                 summary.style.display = 'none';
             }
 
-            // On n'affiche "aucun résultat" que si l'utilisateur a saisi quelque chose
             empty.style.display = (q && visible === 0) ? 'block' : 'none';
         }
 

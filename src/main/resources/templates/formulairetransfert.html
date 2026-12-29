@@ -44,7 +44,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label>📦 Entrepôt destination </label>
+                    <label>📦 Entrepôt destination</label>
                     <select th:field="*{idSiteDestination}" id="destSiteSelect" class="form-control" required
                             onchange="onDestinationChange(this)">
                         <option value="">-- Choisir un entrepôt --</option>
@@ -54,13 +54,23 @@
                                 th:attr="data-nom=${e.getNom()}"></option>
                     </select>
                     <small th:if="${#lists.isEmpty(entrepots)}" style="color:#e74c3c; display:block; margin-top:6px;">
-                        Aucun entrepôt configuré. Créez d'abord un site de type ENTREPOT  dans Paramètres → Sites.
+                        Aucun entrepôt configuré. Créez d'abord un site de type ENTREPOT dans Paramètres → Sites.
                     </small>
                 </div>
             </div>
         </div>
 
-        <!-- Tableau des poteaux (comme le Stock) -->
+        <!-- Recherche par type -->
+        <div class="card" style="margin-bottom:20px; padding:20px;">
+            <label style="display:block; font-weight:600; margin-bottom:6px; font-size:0.9rem;">
+                Rechercher par type de poteau
+            </label>
+            <input type="text" id="searchType" class="form-control"
+                   placeholder=""
+                   oninput="applySearch()">
+        </div>
+
+        <!-- Tableau des poteaux -->
         <div class="card" style="margin-bottom:20px; padding:0; overflow:hidden;">
             <div style="padding:18px 20px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
                 <h3 style="margin:0;">🧱 Poteaux disponibles (≥ 21 jours)</h3>
@@ -86,9 +96,12 @@
             <div id="emptyMessage" style="display:none; text-align:center; padding:30px; color:#7f8c8d;">
                 Aucun poteau prêt à être transféré (âge ≥ 21 jours) pour ce site.
             </div>
+
+            <div id="emptySearchMessage" style="display:none; text-align:center; padding:20px; color:#7f8c8d;">
+                Aucun poteau ne correspond à votre recherche.
+            </div>
         </div>
 
-        
 
         <div class="actions">
             <button type="submit" class="btn btn-success">💾 Valider le transfert</button>
@@ -116,10 +129,12 @@
 
     function onSourceChange() {
         renderPoles();
+        applySearch();
     }
 
     function onDestinationChange() {
         renderPoles();
+        applySearch();
     }
 
     function renderPoles() {
@@ -127,8 +142,11 @@
         const destName = getDestinationName();
         const tbody = document.getElementById('polesBody');
         const emptyMsg = document.getElementById('emptyMessage');
+        const emptySearch = document.getElementById('emptySearchMessage');
+
         tbody.innerHTML = '';
         document.getElementById('selectedCount').textContent = '0';
+        emptySearch.style.display = 'none';
 
         if (!sourceId) {
             emptyMsg.style.display = 'block';
@@ -152,6 +170,7 @@
 
         dispo.forEach(p => {
             const tr = document.createElement('tr');
+            tr.setAttribute('data-type', (p.codeTypePoteau || '').toLowerCase()); // <-- indispensable pour applySearch
 
             tr.innerHTML = `
                 <td><strong>${p.numeroSerie}</strong> <span style="color:#7f8c8d;">/${p.anneeProduction}</span></td>
@@ -169,6 +188,36 @@
         });
     }
 
+    function applySearch() {
+        const q = (document.getElementById('searchType').value || '').trim().toLowerCase();
+        const rows = Array.from(document.querySelectorAll('#polesBody tr[data-type]'));
+        const emptySearch = document.getElementById('emptySearchMessage');
+        const emptyMsg = document.getElementById('emptyMessage');
+
+        if (rows.length === 0) {
+            emptySearch.style.display = 'none';
+            return;
+        }
+
+        let visible = 0;
+        rows.forEach(row => {
+            const type = row.getAttribute('data-type') || '';
+            const match = !q || type.includes(q);
+            row.style.display = match ? '' : 'none';
+            if (match) visible++;
+        });
+
+        // Si une recherche est saisie et qu'aucune ligne ne correspond
+        if (q && visible === 0) {
+            emptySearch.style.display = 'block';
+            emptyMsg.style.display = 'none';
+        } else {
+            emptySearch.style.display = 'none';
+        }
+
+        updateCount();
+    }
+
     function updateCount() {
         document.getElementById('selectedCount').textContent =
             document.querySelectorAll('#polesBody input[type="checkbox"]:checked').length;
@@ -183,6 +232,7 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         renderPoles();
+        applySearch();
     });
 </script>
 </body>

@@ -23,13 +23,21 @@
                placeholder="">
     </div>
 
-    <!-- Carte compteur -->
-    <div id="searchSummary" class="card"
-         style="padding:15px 20px; margin-bottom:20px; background:#eef2ff; border-left:4px solid #6366f1; display:none;">
-        <strong style="color:#2c3e50;">Type « <span id="searchTypeDisplay"></span> » :</strong>
-        <span id="searchCount" style="font-size:1.4rem; font-weight:bold; color:#6366f1; margin-left:8px;">0</span>
-        <span>POTEAUX</span>
-    </div>
+	<!-- Carte compteur (masquée si recherche vide) -->
+	<div id="searchSummary" class="card"
+	     style="padding:15px 20px; margin-bottom:20px; background:#eef2ff; border-left:4px solid #6366f1; display:none;">
+	    <strong style="color:#2c3e50;">Type « <span id="searchTypeDisplay"></span> » :</strong>
+	    <span id="searchCount" style="font-size:1.4rem; font-weight:bold; color:#6366f1; margin-left:8px;">0</span>
+	    <span>POTEAUX</span>
+
+	    <!-- Ajout des deux compteurs sur la même ligne -->
+	    <span style="margin-left:20px; color:#16a34a; font-weight:bold;">
+	        <span id="countPrets">0</span> Prêt(s) à vendre
+	    </span>
+	    <span style="margin-left:20px; color:#111827; font-weight:bold;">
+	        <span id="countMaturation">0</span> En maturation
+	    </span>
+	</div>
 
     <!-- Tableau -->
     <table class="table" id="stockTable">
@@ -45,8 +53,8 @@
             </tr>
         </thead>
         <tbody>
-            <tr th:each="poteau : ${poteaux}"
-                th:attr="data-type=${poteau.codeTypePoteau}">
+			<tr th:each="poteau : ${poteaux}"
+			th:attr="data-type=${poteau.codeTypePoteau},data-statut=${poteau.statutStock}">
 
                 <!-- 1. Numéro de série -->
                 <td>
@@ -125,43 +133,51 @@
         Aucun poteau ne correspond à votre recherche.
     </div>
 
-    <script>
-    (function () {
-        const input   = document.getElementById('searchType');
-        const rows    = Array.from(document.querySelectorAll('#stockTable tbody tr[data-type]'));
-        const summary = document.getElementById('searchSummary');
-        const countEl = document.getElementById('searchCount');
-        const typeEl  = document.getElementById('searchTypeDisplay');
-        const empty   = document.getElementById('emptyRow');
+	<script>
+	(function () {
+	    const input       = document.getElementById('searchType');
+	    const rows        = Array.from(document.querySelectorAll('#stockTable tbody tr[data-type]'));
+	    const summary     = document.getElementById('searchSummary');
+	    const countEl     = document.getElementById('searchCount');
+	    const typeEl      = document.getElementById('searchTypeDisplay');
+	    const empty       = document.getElementById('emptyRow');
+	    const cPrets      = document.getElementById('countPrets');
+	    const cMaturation = document.getElementById('countMaturation');
 
-        function applyFilter() {
-            const q = input.value.trim().toLowerCase();
-            let visible = 0;
+	    function applyFilter() {
+	        const q = input.value.trim().toLowerCase();
+	        let visible = 0, prets = 0, maturation = 0;
 
-            rows.forEach(row => {
-                const type = (row.dataset.type || '').toLowerCase();
-                const match = !q || type.includes(q);
-                row.style.display = match ? '' : 'none';
-                if (match) visible++;
-            });
+	        rows.forEach(row => {
+	            const type   = (row.dataset.type || '').toLowerCase();
+	            const statut = row.dataset.statut || '';
+	            const match  = !q || type.includes(q);
+	            row.style.display = match ? '' : 'none';
 
-            if (q) {
-                summary.style.display = 'block';
-                typeEl.textContent = input.value.trim();
-                countEl.textContent = visible;
-            } else {
-                summary.style.display = 'none';
-            }
+	            if (match) {
+	                visible++;
+	                if (statut === 'PRET_A_VENDRE') prets++;
+	                else if (statut === 'EN_MATURATION') maturation++;
+	            }
+	        });
 
-            if (empty) {
-                empty.style.display = (q && visible === 0) ? 'block' : 'none';
-            }
-        }
+	        if (q) {
+	            summary.style.display = 'block';
+	            typeEl.textContent = input.value.trim();
+	            countEl.textContent = visible;
+	            cPrets.textContent = prets;
+	            cMaturation.textContent = maturation;
+	        } else {
+	            summary.style.display = 'none';
+	        }
 
-        input.addEventListener('input', applyFilter);
-        applyFilter();
-    })();
-    </script>
+	        empty.style.display = (q && visible === 0) ? 'block' : 'none';
+	    }
+
+	    input.addEventListener('input', applyFilter);
+	    applyFilter();
+	})();
+	</script>
 
 </div>
 </body>
