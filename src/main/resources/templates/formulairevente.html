@@ -56,7 +56,7 @@
             </div>
             <div id="divNouveauClient" style="display:none;">
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
-                    <div class="form-group"><label>Nom *</label><input type="text" th:field="*{nomNouveauClient}" class="form-control"></div>
+                    <div class="form-group"><label>Nom</label><input type="text" th:field="*{nomNouveauClient}" class="form-control"></div>
                     <div class="form-group"><label>Prénom</label><input type="text" th:field="*{prenomNouveauClient}" class="form-control"></div>
                     <div class="form-group"><label>Téléphone</label><input type="text" th:field="*{telephoneNouveauClient}" class="form-control"></div>
                     <div class="form-group"><label>Adresse</label><input type="text" th:field="*{adresseNouveauClient}" class="form-control"></div>
@@ -166,6 +166,12 @@
     function onSiteChange() {
         document.querySelectorAll('#ligneBody .ligne-row').forEach(row => renderPolesForRow(row));
     }
+	
+	function toggleClient(checkbox) {
+	    const isNouveau = checkbox.checked;
+	    document.getElementById('divNouveauClient').style.display = isNouveau ? 'block' : 'none';
+	    document.getElementById('divClientExistant').style.display = isNouveau ? 'none' : 'block';
+	}
 
     function renderPolesForRow(row) {
         const typeId = row.querySelector('.type-select').value;
